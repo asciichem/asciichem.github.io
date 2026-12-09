@@ -1,0 +1,5 @@
+id: asciichem
+name: Asciichem
+base: https://www.asciichem.org
+contentDir: src/pages/blog
+outDir: dist/news-data

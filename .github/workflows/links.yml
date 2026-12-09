@@ -25,6 +25,9 @@ jobs:
       - name: Build Astro site
         run: npm run build
 
+      - name: Verify NewsML-G2 feed
+        run: test -s dist/news-data/newsml.xml
+
       - name: Link Checker
         uses: lycheeverse/lychee-action@v2
         with:

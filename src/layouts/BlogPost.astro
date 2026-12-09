@@ -1,0 +1,38 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+
+interface Props {
+  frontmatter: {
+    title: string;
+    date?: string | Date;
+    description?: string;
+    authors?: string[];
+  };
+}
+
+const { frontmatter } = Astro.props;
+const formattedDate = frontmatter.date
+  ? new Date(frontmatter.date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+  : null;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: frontmatter.title,
+    description: frontmatter.description,
+  }}
+>
+  <p class="text-sm opacity-75">
+    {formattedDate && <time datetime={String(frontmatter.date)}>{formattedDate}</time>}
+    {frontmatter.authors?.length ? ` · ${frontmatter.authors.join(", ")}` : ""}
+  </p>
+  <slot />
+  <p class="mt-8">
+    <a href="/blog/">&larr; All posts</a>
+  </p>
+</StarlightPage>
