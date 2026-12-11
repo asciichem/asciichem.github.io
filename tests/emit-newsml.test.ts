@@ -74,13 +74,27 @@ describe("NewsML-G2 spoke emission", () => {
         ).toBe(true);
       }
 
-      // 4. Listing page /blog is built and links every post
+      // 4. Listing page /blog is built, links every post, and shows real content
       const listingPath = join("dist", "blog", "index.html");
       expect(existsSync(listingPath)).toBe(true);
       const listingHtml = readFileSync(listingPath, "utf8");
+      expect(listingHtml).not.toContain("No posts yet");
       for (const post of posts) {
         expect(listingHtml).toContain(`/blog/${post.id}`);
       }
+
+      // 4a. Internal network-membership post is absent from site and feed
+      expect(posts.map((p) => p.id)).not.toContain("2026-12-09-newsmlg2-spoke-feed");
+      expect(existsSync(join("dist", "blog", "2026-12-09-newsmlg2-spoke-feed"))).toBe(false);
+      expect(feedXml).not.toContain("newsmlg2-spoke-feed");
+      expect(listingHtml).not.toContain("newsmlg2-spoke-feed");
+
+      // 4b. Feed headline item is the product launch post
+      const headlines = [...feedXml.matchAll(/<headline>([^<]+)<\/headline>/g)].map((m) => m[1]);
+      expect(headlines[0]).toBe(
+        "AsciiChem: chemical notation as plain text, with a semantic model underneath",
+      );
+      expect(listingHtml).toContain(headlines[0]);
 
       // 5. Re-emitting produces byte-identical output (determinism)
       const beforeFiles = walkFiles(OUT_DIR);
