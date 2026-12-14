@@ -22,6 +22,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: npm run check:conformance
       - run: npx playwright install --with-deps chromium
       - name: Run visual tests (bootstrap when baselines are absent)
         run: |

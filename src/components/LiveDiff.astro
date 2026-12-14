@@ -81,10 +81,10 @@ const lanes = [
         <!-- tabindex="0": the pane scrolls (WCAG 2.1.1); keyboard users
              must be able to reach the scrollable region. -->
         <pre class="ld-pane-out" data-pane={lane.name} aria-live="polite" tabindex="0"></pre>
-        <footer class="ld-pane-foot">
+        <div class="ld-pane-foot">
           <code class="ld-pane-install">{lane.install}</code>
           <span class="ld-pane-note">{lane.note}</span>
-        </footer>
+        </div>
       </article>
     ))}
   </div>
