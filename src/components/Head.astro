@@ -1,0 +1,15 @@
+---
+const { head, id } = Astro.locals.starlightRoute;
+const filteredHead =
+  id === "404"
+    ? head.filter(
+        (item) => !(item.tag === "link" && item.attrs?.rel === "canonical"),
+      )
+    : head;
+---
+
+{
+  filteredHead.map(({ tag: Tag, attrs, content }) => (
+    <Tag {...attrs} set:html={content} />
+  ))
+}

@@ -9,6 +9,7 @@
     "build": "astro build && node scripts/generate-og.mjs && node scripts/emit-newsml.mjs",
     "preview": "astro preview",
     "check": "astro check",
+    "check:conformance": "node scripts/site-conformance-check.mjs",
     "check:links": "node scripts/validate-links.mjs",
     "check:a11y": "node scripts/accessibility-audit.mjs",
     "test": "vitest run",
