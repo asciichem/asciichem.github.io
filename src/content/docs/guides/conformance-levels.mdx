@@ -121,13 +121,15 @@ Implementations without an embedded math engine skip exactly those
 rows (embedded math renders as the source inside a `<math>`/
 `$…$` wrapper, documented in each implementation); the skip is the
 corpus's documented degradation, never a silent drop, and the
-reference gates every row. **TypeScript's skip has lifted**: asciichem-ts
+reference gates every row. **All three skips have lifted**: asciichem-ts
 1.2.17 ships the optional math extra (`npm install @plurimath/plurimath`,
-the native TypeScript Plurimath), its `plurimath-posture` CI job runs
-the referenceRender rows live against the published package, and they
-match the reference byte-for-byte on the gem's released MathML-4
-output. The Rust and Python wirings follow the same shape once their
-Plurimath-family bindings publish.
+the native TypeScript Plurimath); asciichem-py 1.2.20.2 ships the
+optional `asciichem[math]` extra (the published PyPI `plurimath`
+facade); asciichem-rs carries the optional `math` cargo feature over
+the published `plurimath-facade` crate. Each implementation has a
+`plurimath-posture` CI job that runs the referenceRender rows live
+against its published binding, and they match the reference
+byte-for-byte on the gem's released MathML-4 output.
 
 | Level | Rust (authoritative) | Ruby | TypeScript | Python |
 |---|---|---|---|---|
