@@ -20,8 +20,7 @@ is no per-language parser. Every runtime parses through **parsanol
 over the one checksummed PARG artifact** of the grammar, and
 [asciichem-rs](https://github.com/asciichem/asciichem-rs) is the
 **authoritative implementation** — all runtimes carry identical
-functionality, and where a port is still pending the matrix below
-says so plainly.
+functionality; the matrix below shows the claims.
 
 <ConformanceMatrix />
 
@@ -68,11 +67,9 @@ says so plainly.
 
 All implementations speak the same wire form, so structures move
 freely between ecosystems. Conformance is claimed per
-[level](/guides/conformance-levels/), not per vibe. The TypeScript
-and Python resolver, citation, and linter ports are tracked openly
-([asciichem-ts#26](https://github.com/asciichem/asciichem-ts/issues/26),
-[asciichem-py#19](https://github.com/asciichem/asciichem-py/issues/19))
-— until they land, those layers live in Rust and Ruby.
+[level](/guides/conformance-levels/), not per vibe. All four
+runtimes now carry the resolver, citation, and linter layers, the
+CML round-trip, and the optional engine postures (InChI, math).
 
 ## Behind the implementations
 

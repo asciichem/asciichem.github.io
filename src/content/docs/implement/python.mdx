@@ -37,22 +37,24 @@ assert render(back) == render(formula)
 
 Parse / reject · L0 emission · L1 text · **L2 MathML · L2 SVG** (SVG
 byte-exact with the TypeScript renderers) · L3 stereo (chirality,
-directional bonds) · SMILES · molfile — 100% of the shared corpus.
-Resolver, citation, and the linter are not yet claimed
-([asciichem-py#19](https://github.com/asciichem/asciichem-py/issues/19)
-converges them from the Rust contract); InChI stays an engine seam.
-See the [Implementations matrix](/implement/) for the full table.
+directional bonds) · SMILES · molfile · CML round-trip · linter ·
+resolver · citation · mechanism flows · CLI — 100% of the shared
+corpus. Identity is engine-postured: the `asciichem[inchi]` extra
+(RDKit) and the `asciichem[rinchi]` extra (chemomer) run in the CI's
+`inchi-posture` job, and `asciichem[math]` (the Plurimath facade)
+renders embedded math byte-identically in the `plurimath-posture`
+job. See the [Implementations matrix](/implement/) for the full table.
 
 ## What you get here, not elsewhere
 
 The Python implementation is built for data and science workflows where heavy dependencies are liabilities:
 
-- **One runtime dependency: parsanol** — parsing runs on the parsanol family over the checksummed PARG artifact (the same artifact the Rust crate embeds; the `rd` grammar port is deleted, 0.1.2, [asciichem-py#20](https://github.com/asciichem/asciichem-py/pull/20)). parsanol's per-platform wheels vendor the native engine, so `pip install` stays clean.
+- **Parsing on parsanol** — the grammar runs on the parsanol family over the checksummed PARG artifact (the same artifact the Rust crate embeds; the `rd` grammar port is deleted, 0.1.2, [asciichem-py#20](https://github.com/asciichem/asciichem-py/pull/20)); `leptris` is the XML layer for CML and citations. Both ship per-platform wheels, so `pip install` stays clean.
 - **Plain dataclasses** — the model is `@dataclass`-shaped, introspectable with standard tools (`dataclasses.asdict`, `pydantic` if you must). No framework magic.
 - **Wire form as the canonical I/O** — round-trips via `to_model_json`/`from_model_json` for pipelines that already speak JSON.
-- **Optional `asciichem[inchi]` extra** — RDKit-backed InChI engine when you need to derive identity locally; off by default.
+- **Optional extras** — `asciichem[inchi]` (RDKit-backed InChI engine), `asciichem[rinchi]` (chemomer RInChI), and `asciichem[math]` (Plurimath embedded math); all off by default.
 - **Three-pane live diff** (above) — the parity is provable client-side.
 
 ## Repository
 
-[github.com/asciichem/asciichem-py](https://github.com/asciichem/asciichem-py) — zero runtime deps.
+[github.com/asciichem/asciichem-py](https://github.com/asciichem/asciichem-py) — two runtime dependencies (parsanol, leptris); the optional extras are extras.

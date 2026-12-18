@@ -116,10 +116,12 @@ stack; the syntax and the model are identical everywhere.
   <TabItem label="Rust">
     <Steps>
 
-    1. **Build from source** (the crate is not yet on crates.io; the
-       release pipeline — release-plz + trusted publishing — is in place)
+    1. **Add the crate** — published on crates.io (`cargo add
+       asciichem`), or build from source:
 
        ```bash
+       cargo add asciichem
+       # or from source:
        git clone https://github.com/asciichem/asciichem-rs
        cd asciichem-rs && cargo build --release
        ```
