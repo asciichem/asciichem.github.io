@@ -15,10 +15,10 @@ what must be true before it happens.
 - [ ] **Authors.** Confirm the author list, affiliations, corresponding
   author, funding statement, and ORCID iDs for all authors. Fill the
   Acknowledgments and Conflicts-of-interest placeholders in the draft.
-- [ ] **Re-verify numbers at submission time.** Tables 2 and 3 and the
-  oracle-corpus count (5,627 identity fixtures) reflect corpus v0.10.0
-  and the November 2026 implementation state; if versions moved, update
-  the tables and the abstract. Counting commands: fixture counts from
+- [x] **Re-verify numbers at submission time.** Re-verified 2026-12-18:
+  Tables 2 and 3 and the oracle-corpus count now reflect corpus v0.35.0
+  and the December 2026 implementation state (identity corpus v0.3.77,
+  116,892 fixtures). Counting commands: fixture counts from
   `asciichem-tests/corpus/fixtures/*.json`; identity corpus from
   `chemomer/inchi-tests/corpus/fixtures/identity*.json`; level claims
   from the site's conformance matrix page.
