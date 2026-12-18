@@ -6,6 +6,49 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-18 — Floors at the tip, and the citation layer rides Relaton 3.1
+
+Every runtime's dependency floors are now raised to the tip of the net,
+and the Ruby gem's citation layer migrated from `relaton-bib` to the
+consolidated `relaton` 3.1 gem (`Relaton::Bib` only — the 1.x
+compatibility seam is gone).
+
+| | engine | RubyGems | npm | PyPI |
+|---|---|---|---|---|
+| **asciichem** | [1.2.24](https://crates.io/crates/asciichem) | [1.2.20.6](https://rubygems.org/gems/asciichem) | `1.2.22` | [1.2.20.3](https://pypi.org/project/asciichem/) |
+| **metanorma-plugin-asciichem** | — | [0.1.11](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
+
+- **asciichem-ruby 1.2.20.6** — chemicalml 0.4.4, elkrb 2.0.2, lutaml
+  0.12.15, mml 2.4.12, moxml 0.6.57, parsanol 1.8.14, relaton 3.1.57,
+  plurimath 0.12.17, thor 1.5.0; `json_schemer` moved to the Gemfile.
+- **asciichem-py 1.2.20.3** — parsanol 1.8.14.0, leptris 1.10.2.0; the
+  optional `asciichem[math]` extra is live on PyPI.
+- **asciichem-ts 1.2.22** — leptris ^0.1.110, parsanol ^1.8.140.
+- **asciichem-rs 1.2.24** — leptris 1.10.0, parsanol 1.8.14, serde
+  1.0.230, serde_json 1.0.157, clap 4.6.10, ureq 2.12.1, sha2 0.10.9,
+  plurimath-facade 0.1.1, criterion 0.5.1, rayon 1.12.0.
+- **metanorma-plugin-asciichem 0.1.11** — asciichem ~> 1.2 (≥ 1.2.20.6),
+  moxml ~> 0.6.57.
+
+The shared contract repos' Gemfiles were raised as well (json_schemer
+2.5.0, lutaml-model 0.8.219), and the site rides asciichem ^1.2.22 and
+`@plurimath/plurimath` ^1.0.2.
+
+## 2026-12-17 — Embedded math renders through the Plurimath family in every runtime
+
+Embedded math (`` `K_c = 1` ``) now renders byte-identically with the
+reference in **all four runtimes**. The Plurimath-family bindings are
+the optional engine: the npm `@plurimath/plurimath` package in
+TypeScript, and now the PyPI `plurimath` facade (`pip install
+'asciichem[math]'`) in Python and the `plurimath-facade` crate
+(`--features math`) in Rust — the same two-posture shape as the InChI
+engines.
+
+The corpus's `referenceRender` rows — goldens whose output embeds the
+reference's math engine — go live in each implementation's
+`plurimath-posture` CI job, and the skip has lifted everywhere. See
+[Conformance levels](/guides/conformance-levels/).
+
 ## 2026-11-13 — Everything is 1.0.0: the engines anchor the version scheme
 
 Both ecosystem engines are now **1.0.0**, and every runtime package

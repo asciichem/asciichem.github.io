@@ -13,12 +13,33 @@ is the November 2026 directive below: **Rust is authoritative, and
 one parse engine runs everywhere.**
 
 <CardGrid stagger>
+  <Card title="Embedded math in every runtime (December 2026)" icon="seti:json">
+    Embedded math (`` `K_c = 1` ``) renders through the **Plurimath
+    family** in every runtime: the npm `@plurimath/plurimath` extra
+    (TypeScript), `pip install 'asciichem[math]'` (Python), and the
+    `math` cargo feature over `plurimath-facade` (Rust). The corpus's
+    `referenceRender` rows go live in each implementation's
+    `plurimath-posture` CI job and match byte for byte. See
+    [Conformance levels](/guides/conformance-levels/).
+  </Card>
+  <Card title="Floors at the tip; Relaton 3.1 (December 2026)" icon="seti:default">
+    Every runtime's dependency floors are raised to the tip — the
+    gem's citation layer rides `relaton` 3.1 (`Relaton::Bib` only;
+    `relaton-bib` retired), the Rust crate's optional math facade is
+    `plurimath-facade` 0.1.1, and the shared contract Gemfiles carry
+    the current json_schemer/lutaml-model floors. Releases: gem
+    1.2.20.6, PyPI 1.2.20.3, npm 1.2.22, crates.io 1.2.24, plugin
+    0.1.11.
+  </Card>
+</CardGrid>
+
+<CardGrid stagger>
   <Card title="Rust is the authoritative implementation (November 2026)" icon="seti:rust">
     The architecture directive, landed: [asciichem-rs](https://github.com/asciichem/asciichem-rs)
     is the **authoritative implementation** — all runtimes carry
-    identical functionality, and where a port is pending (the
-    TypeScript and Python resolver/citation/linter convergence,
-    ts#26/py#19) the [matrix](/implement/) says so. rs completed the
+    identical functionality (the TypeScript and Python
+    resolver/citation/linter ports have landed; the [matrix](/implement/)
+    shows the claims). rs completed the
     surface slice: L3 stereo (rs#17), SMILES + molfile interchange
     (rs#19), in-process InChI identity through chemomer (rs#18), the
     thirteen-check linter (rs#20), the resolver — PubChem default,

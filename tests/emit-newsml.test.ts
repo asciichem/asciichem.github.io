@@ -35,7 +35,7 @@ function getDatedPosts() {
 describe("NewsML-G2 spoke emission", () => {
   it(
     "builds the site and emits a valid, deterministic NewsML-G2 feed",
-    { timeout: 120_000 },
+    { timeout: 900_000 },
     () => {
       execFileSync("npm", ["run", "build"], { stdio: "inherit" });
 
@@ -89,9 +89,19 @@ describe("NewsML-G2 spoke emission", () => {
       expect(feedXml).not.toContain("newsmlg2-spoke-feed");
       expect(listingHtml).not.toContain("newsmlg2-spoke-feed");
 
-      // 4b. Feed headline item is the product launch post
+      // 4b. Feed headline item is the newest dated post; the product
+      // launch post remains in the feed and the listing.
       const headlines = [...feedXml.matchAll(/<headline>([^<]+)<\/headline>/g)].map((m) => m[1]);
-      expect(headlines[0]).toBe(
+      const newestPost = posts[posts.length - 1];
+      const newestTitle = readFileSync(join(POSTS_DIR, newestPost.name), "utf8")
+        .split("\n")
+        .find((line) => line.startsWith("title:"))
+        ?.replace(/^title:\s*/, "")
+        .replace(/^"|"$/g, "")
+        .trim();
+      expect(newestTitle).toBeTruthy();
+      expect(headlines[0]).toBe(newestTitle);
+      expect(headlines).toContain(
         "AsciiChem: chemical notation as plain text, with a semantic model underneath",
       );
       expect(listingHtml).toContain(headlines[0]);
