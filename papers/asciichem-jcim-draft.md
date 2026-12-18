@@ -1,9 +1,9 @@
 # AsciiChem: a semantic plain-text syntax for chemistry in standards documents
 
 *A working draft (JCIM-style Article). Not submitted. Numbers reflect
-corpus release v0.10.0 and implementation state as of November 2026;
-re-verify the counts in Tables 2 and 3 against the tagged corpora
-before submission.*
+corpus release v0.35.0 (December 2026) and the four-implementation
+state of the same release; re-verify the counts in Tables 2 and 3
+against the tagged corpora before submission.*
 
 ## Abstract
 
@@ -27,7 +27,7 @@ cross-validate against authored identifiers through a structure-aware
 linter, and emit citation-grade dataset bibitems — one per (substance,
 source) — anchored by InChIKey. InChI and InChIKey derivation is
 provided by a native Rust engine gated byte-for-byte against a
-5,627-structure oracle corpus recorded from the IUPAC reference
+116,892-structure oracle corpus recorded from the IUPAC reference
 implementation. We report corpus-verified conformance levels per
 implementation and a Metanorma pilot in which reactions, typed
 condition roles, and cited substances compile into a standards-format
@@ -154,22 +154,31 @@ repositories define the language:
   perception semantics, and seeded generated models (wire JSON plus
   canonical text) shared by every implementation.
 
-**Table 2.** Shared-corpus composition at release v0.10.0.
+**Table 2.** Shared-corpus composition at release v0.35.0.
 
 | Suite | Fixtures | Gated behavior |
 |---|---|---|
-| parser-acceptance | 20 | parse or reject exactly as marked |
+| parser-acceptance | 47 | parse or reject exactly as marked |
 | fuzz-corpus | 157 | rejection is clean (never a crash) |
 | identifiers | 29 | annotation parsing and validity |
-| linter-expectations | 6 | diagnostics match expectations |
-| cml-roundtrip | 23 | three-way CML round-trip |
+| linter-expectations | 30 | diagnostics match expectations |
+| cml-roundtrip | 62 | three-way CML round-trip |
 | smiles | 41 | structure ingestion and deterministic emission |
 | molfile | 6 | V2000 ingestion and emission |
-| mathml | 21 | byte-identical MathML goldens |
+| mathml | 91 | byte-identical MathML goldens |
+| html | 69 | byte-identical inline-HTML goldens |
+| latex | 69 | byte-identical LaTeX goldens |
 | conditions | 8 | typed condition-role derivation |
 | mechanisms | 3 | step-graph derivation |
-| perception | 20 | shared implicit-hydrogen and aromatic semantics |
-| generated (seeded) | 300 | cross-implementation model equality |
+| perception | 26 | shared implicit-hydrogen and aromatic semantics |
+| depiction | 7 | structural-SVG goldens |
+| molfile-write | 13 | laid molfile emission goldens |
+| structure-reference | 9 | structure-reference identities |
+| resolver | 6 | recorded-source resolution, provenance, TTL caching |
+| citation | 4 | byte-identical dataset bibitem goldens |
+| cli | 22 | invocation → stdout → exit-code contract |
+| rinchi | 36 | reaction identity derives and decodes byte-identically |
+| generated (seeded) | 301 | cross-implementation model equality |
 
 Four implementations are gated by the same corpus: Ruby (the
 reference), TypeScript, Python, and Rust; each clones the corpus at a
@@ -188,7 +197,7 @@ without the green corpus run behind it does not ship.
 
 Differential generation closes the "explains its own fixtures" gap.
 From a fixed seed, a property harness in the reference implementation
-produces 300 valid models, emits each as wire JSON plus canonical
+produces 301 valid models, emits each as wire JSON plus canonical
 text, and every dynamic implementation must ingest the wire form,
 render the exact canonical text, and re-parse to an equal model.
 Every differential failure becomes a corpus fixture, so a bug fixed in
@@ -211,7 +220,7 @@ oracle corpus gates identity separately (Section 4). *Description for
 the illustrator:* center, the asciichem-tests corpus and
 asciichem-model schemas as two boxes joined by version tags; radiating
 CI lanes to Ruby, TypeScript, Python, Rust; an arrow from the property
-harness into the corpus labeled "seeded generation (300)"; a separate
+harness into the corpus labeled "seeded generation (301)"; a separate
 oracle-corpus box feeding the identity gate.
 
 ![Figure 2. The single-contract conformance model: corpus and wire schemas gate four independent implementations; the property harness seeds the corpus; the oracle corpus gates identity separately.](figures/fig2-single-contract.svg)
@@ -249,7 +258,7 @@ binary at runtime, exposed over a C ABI. Reactions receive the same
 treatment through RInChI [14] over MDL RXN files.
 
 The native engine is gated by a shared oracle corpus
-(chemomer/inchi-tests): 5,627 structure fixtures recorded from the
+(chemomer/inchi-tests): 116,892 structure fixtures recorded from the
 IUPAC reference implementation [12,13], each carrying the oracle's
 standard InChI and InChIKey. The gate compares every emitted segment
 byte-for-byte, plus the native InChIKey against the recorded key, and
@@ -287,27 +296,27 @@ retrieval provenance.
 
 **Conformance.** All four implementations pass the shared corpus's
 acceptance/rejection contract in CI. Canonical-text round-trip is
-green for Ruby, TypeScript, and Python across the static fixtures,
-and the Rust implementation covers its declared model subset the same
-way, reporting out-of-subset constructs as unsupported rather than
-guessing. All four render the MathML goldens byte-identically, and the
-Rust structural-SVG renderer is byte-exact with the TypeScript
-renderer over a committed reference snapshot. The seeded differential
-set (300 models) reaches model equality across Ruby, TypeScript, and
-Python; the reference property spec re-run locally reproduces the
-green state. Table 3 summarizes the level claims.
+green for Ruby, TypeScript, Python, and Rust across the static
+fixtures; Rust mirrors the reference TransformRules — out-of-subset
+constructs report unsupported rather than guessing. All four render
+the MathML goldens byte-identically, and the structural-SVG renderers
+are byte-exact across implementations over the committed reference
+snapshots. The seeded differential set (301 models) reaches model
+equality across all four implementations; the reference property spec
+re-run locally reproduces the green state. Table 3 summarizes the
+level claims.
 
 **Table 3.** Conformance level claims per implementation, as gated at
-corpus v0.10.0. L3/L4 identity gates additionally use the InChI
+corpus v0.35.0. L3/L4 identity gates additionally use the InChI
 oracle corpus (Section 4).
 
 | Level | Ruby (reference) | TypeScript | Python | Rust |
 |---|---|---|---|---|
 | L0 notation | yes | yes | yes | yes; parse contract via PARG artifact |
-| L1 semantics | yes | yes | yes | yes (declared model subset) |
+| L1 semantics | yes | yes | yes | yes |
 | L2 render | yes | yes (text, structural SVG, MathML, wire) | yes (text, wire, MathML, SVG byte-exact with TS) | yes (MathML, canonical text, wire, SVG) |
-| L3 stereo | yes | yes | yes | not claimed |
-| L4 identity | yes | partial (InChI via engine) | not claimed | yes (native engine) |
+| L3 stereo | yes | yes | yes | yes |
+| L4 identity | yes | yes (engine-postured: chemomer wasm; linter, resolver, citation) | yes (engine-postured: asciichem[inchi]; linter, resolver, citation) | yes (native engine) |
 
 **Perception.** Implicit-hydrogen counting and aromatic-ring
 perception are shared, corpus-gated semantics, including the
@@ -335,17 +344,18 @@ work.
 
 ## 6. Limitations
 
-- The perception pass is deliberately conservative. Charged-atom
-  hydrogen counting is deferred; five-membered aromatic rings are not
-  perceived; aromatic-schematic fused atoms decline rather than guess.
-  The corpus pins these as shared behavior so they cannot diverge
-  silently between implementations.
+- The perception pass is deliberately conservative. Rings larger than
+  six, charged-ring π counting and full electron counting for
+  aromatic-schematic fused systems are not modelled; charged atoms
+  decline in hydrogen counting. The corpus pins these declines as
+  shared behavior so they cannot diverge silently between
+  implementations.
 - Directional (E/Z) bonds have no V2000 molfile representation without
   stereo-aware geometry; the loss is documented and asserted by the
   emitter rather than silent.
 - The static fixture suites are small curated seed sets (Table 2);
-  the breadth of the gate comes from the 300-case differential set and
-  the 5,627-fixture InChI oracle corpus, both of which continue to
+  the breadth of the gate comes from the 301-case differential set and
+  the 116,892-fixture InChI oracle corpus, both of which continue to
   grow. The reported counts are a floor, not a ceiling.
 - Local identity requires an opt-in engine (the IUPAC binary [13] or
   the native chemomer engine). Neither is vendored; license review for
@@ -356,12 +366,9 @@ work.
   now includes it (maintainer decision, November 2026), the required
   attribution travels with every record and bibitem, and documents
   restrict the set explicitly when their use must stay NC-free.
-- The Rust implementation now claims L3 stereo (perception and
-  canonical aromatic SMILES gated at the pinned corpus); L4 identity
-  is claimed only partially by the TypeScript and Python ones, and
-  the conformance program converges all runtimes on Rust as the
-  authoritative implementation — the gaps are visible in the
-  conformance matrix rather than hidden.
+- All four implementations now claim every corpus-gated level (L0–L4);
+  the conformance matrix reports the claims per implementation, and
+  Rust is the authoritative implementation.
 
 ## 7. Related work
 
@@ -394,17 +401,17 @@ assertions carry provenance. The practical consequence for standards
 work is that a document's chemistry becomes checkable: formulas
 balance, identifiers match structures, and every cited substance
 resolves to the record its author intended. The remaining work —
-perception breadth, stereo in the newer implementations, and corpus
-growth — is tracked publicly in the same conformance machinery the
-ecosystem already gates on, so progress is measured in the same units
-as the claims.
+perception breadth and corpus growth — is tracked publicly in the
+same conformance machinery the ecosystem already gates on, so
+progress is measured in the same units as the claims.
 
 ## Software availability
 
 All software is open source. The implementations are distributed as
 the `asciichem` Ruby gem, the `asciichem` npm package, the
-`asciichem-py` Python package (PyPI), and the `asciichem-rs` Rust
-crate (crates.io); all four are BSD 2-Clause licensed. The contract
+`asciichem` Python package (PyPI), and the `asciichem` Rust crate
+(crates.io; repo `asciichem-rs`); all four are BSD 2-Clause licensed.
+The contract
 repositories (`asciichem-model`, `asciichem-tests`) and the native
 InChI engine (`chemomer`, with the `inchi-tests` oracle corpus) are
 MIT licensed. The Metanorma plugin is `metanorma-plugin-asciichem`.
