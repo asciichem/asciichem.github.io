@@ -64,15 +64,22 @@ and Python/WASM/Node bindings — no third-party binary at runtime.
 The C ABI also exports the AuxInfo line (`chemomer_aux_from_molfile`).
 
 The Ruby gem reaches it through `NativeEngine` over the C ABI (FFI
-loads lazily):
+loads lazily). Install the precompiled chemomer gem — its platform
+gems bundle the engine cdylib, so no toolchain is needed:
+
+```sh
+gem install chemomer
+```
 
 ```ruby
 AsciiChem::Inchi.engine = AsciiChem::Inchi::NativeEngine.new
 AsciiChem::Inchi.engine = AsciiChem::Inchi::NativeEngine.new(lib: "/path/libchemomer.dylib")
 ```
 
-Build the cdylib once from an engine checkout and point `CHEMOMER_LIB`
-at it (or install the dylib on the loader's search path):
+`NativeEngine.new` resolves the library in order: `CHEMOMER_LIB` when
+set, else the chemomer gem's bundled cdylib. A built checkout still
+works — point `CHEMOMER_LIB` at it (or install the dylib on the
+loader's search path):
 
 ```sh
 cargo build --release            # in the chemomer checkout

@@ -50,7 +50,7 @@ The gem carries the long tail of features that make the contract concrete, on th
 
 - **Citations** — `AsciiChem::Citation.to_xml(substance)` emits a dataset-type Relaton bibitem per resolved source. CLI: `asciichem cite --cas 50-78-2`. See [Citing substances](/guides/citing-substances/).
 - **Resolution** — `AsciiChem::Resolver` resolves identifiers into substance records against PubChem, OPSIN, and CAS Common Chemistry (all on by default; `sources:` limits the set; `resolve!` cross-checks InChIKeys). See [Structures and resolution](/guides/structures-and-resolution/).
-- **InChI identity** — opt-in engines: the IUPAC `inchi-1` binary (`BinaryEngine`) or the native Rust engine (`NativeEngine` over `CHEMOMER_LIB`), plus RInChI for reactions and the `IdentityCrossCheck` linter. CLI: `asciichem identity -i ...`. See [Local identity](/reference/identity/).
+- **InChI identity** — opt-in engines: the IUPAC `inchi-1` binary (`BinaryEngine`) or the native Rust engine (`NativeEngine` — `gem install chemomer` bundles it, or point `CHEMOMER_LIB` at a built cdylib), plus RInChI for reactions and the `IdentityCrossCheck` linter. CLI: `asciichem identity -i ...`. See [Local identity](/reference/identity/).
 - **Beyond formulas** — crystals, spectra, computational results, Z-matrices, reaction mechanisms all parse into the semantic model and round-trip.
 - **The CLI** — `convert`, `lint`, `validate`, `resolve`, `cite`, `identity`, `roundtrip`, `parse-cml`, `version`. The Rust crate ships the same eleven-command surface as the `asciichem` binary. See [CLI reference](/reference/cli/).
 

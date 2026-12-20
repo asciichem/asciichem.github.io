@@ -130,8 +130,8 @@ asciichem identity -i "..." --engine-bin /usr/local/bin/inchi-1
 `--engine-bin` points at an `inchi-1` binary for this invocation.
 Without any engine the command exits 5 with install guidance — see
 [Local identity](/reference/identity/) for every engine option,
-including the native Rust engine driven through `CHEMOMER_LIB`. In
-Ruby, register one globally:
+including the native Rust engine (`gem install chemomer` bundles it).
+In Ruby, register one globally:
 
 ```ruby
 AsciiChem::Inchi.engine = AsciiChem::Inchi::BinaryEngine.new
