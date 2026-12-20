@@ -129,8 +129,11 @@ asciichem identity -i "..." --engine-bin /usr/local/bin/inchi-1
 `molfile`); the formula must contain exactly one molecule.
 `--engine-bin` points at an `inchi-1` binary for this invocation.
 Without any engine the command exits 5 with install guidance — see
-[Local identity](/reference/identity/) for every engine option,
-including the native Rust engine (`gem install chemomer` bundles it).
+[Local identity](/reference/identity/) for every engine option. An
+installed engine is picked up without registration: the native Rust
+engine in Ruby when `gem install chemomer` (or `CHEMOMER_LIB`) is
+present, the `asciichem[inchi]` (RDKit) or `asciichem[rinchi]`
+(chemomer) extra in Python, and the `chemomer` package in TypeScript.
 In Ruby, register one globally:
 
 ```ruby

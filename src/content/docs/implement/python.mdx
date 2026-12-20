@@ -52,7 +52,7 @@ The Python implementation is built for data and science workflows where heavy de
 - **Parsing on parsanol** — the grammar runs on the parsanol family over the checksummed PARG artifact (the same artifact the Rust crate embeds; the `rd` grammar port is deleted, 0.1.2, [asciichem-py#20](https://github.com/asciichem/asciichem-py/pull/20)); `leptris` is the XML layer for CML and citations. Both ship per-platform wheels, so `pip install` stays clean.
 - **Plain dataclasses** — the model is `@dataclass`-shaped, introspectable with standard tools (`dataclasses.asdict`, `pydantic` if you must). No framework magic.
 - **Wire form as the canonical I/O** — round-trips via `to_model_json`/`from_model_json` for pipelines that already speak JSON.
-- **Optional extras** — `asciichem[inchi]` (RDKit-backed InChI engine), `asciichem[rinchi]` (chemomer RInChI), and `asciichem[math]` (Plurimath embedded math); all off by default.
+- **Optional extras** — `asciichem[inchi]` (RDKit-backed InChI engine), `asciichem[rinchi]` (chemomer — the precompiled native Rust InChI and RInChI engine), and `asciichem[math]` (Plurimath embedded math); all off by default.
 - **Three-pane live diff** (above) — the parity is provable client-side.
 
 ## Repository
