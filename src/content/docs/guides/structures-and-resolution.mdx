@@ -86,7 +86,7 @@ engine is opt-in and external:
 
 ```ruby
 AsciiChem::Inchi.engine = AsciiChem::Inchi::BinaryEngine.new   # IUPAC inchi-1 binary
-# or the native Rust engine (chemomer), driven through CHEMOMER_LIB:
+# or the native Rust engine (chemomer) — `gem install chemomer` (precompiled engine bundled):
 AsciiChem::Inchi.engine = AsciiChem::Inchi::NativeEngine.new
 AsciiChem::Inchi.identity_for(molecule).inchikey
 ```

@@ -78,7 +78,7 @@ diagnostics.any? { |d| d.severity == :error }  # => false if clean
 
 ```ruby
 AsciiChem::Inchi.engine = AsciiChem::Inchi::BinaryEngine.new   # IUPAC inchi-1 binary
-# or: AsciiChem::Inchi::NativeEngine.new                       # chemomer Rust engine (CHEMOMER_LIB)
+# or: AsciiChem::Inchi::NativeEngine.new                       # chemomer Rust engine (gem install chemomer, or CHEMOMER_LIB)
 AsciiChem::Inchi.identity_for(molecule)  # => Identity(inchi: ..., inchikey: ...)
 ```
 
