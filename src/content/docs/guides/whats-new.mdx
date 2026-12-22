@@ -17,7 +17,7 @@ one parse engine runs everywhere.**
     Embedded math (`` `K_c = 1` ``) renders through the **Plurimath
     family** in every runtime: the npm `@plurimath/plurimath` extra
     (TypeScript), `pip install 'asciichem[math]'` (Python), and the
-    `math` cargo feature over `plurimath-facade` (Rust). The corpus's
+    `math` cargo feature over the `plurimath` crate (Rust). The corpus's
     `referenceRender` rows go live in each implementation's
     `plurimath-posture` CI job and match byte for byte. See
     [Conformance levels](/guides/conformance-levels/).
@@ -25,8 +25,8 @@ one parse engine runs everywhere.**
   <Card title="Floors at the tip; Relaton 3.1 (December 2026)" icon="seti:default">
     Every runtime's dependency floors are raised to the tip — the
     gem's citation layer rides `relaton` 3.1 (`Relaton::Bib` only;
-    `relaton-bib` retired), the Rust crate's optional math facade is
-    `plurimath-facade` 0.1.1, and the shared contract Gemfiles carry
+    `relaton-bib` retired), the Rust crate's optional `math` feature
+    rides the `plurimath` crate 0.1.2, and the shared contract Gemfiles carry
     the current json_schemer/lutaml-model floors. Releases: gem
     1.2.20.6, PyPI 1.2.20.3, npm 1.2.22, crates.io 1.2.24, plugin
     0.1.11.
