@@ -142,11 +142,23 @@ The bibitem shape, per-source fields, and the licensing story are on
 ## Ractors
 
 ```ruby
-AsciiChem.parse("H_2O")   # main Ractor: warms the engine and shares state
+AsciiChem.parse("H_2O")   # main Ractor: warms the engine, publishes global content
 Ractor.new { AsciiChem.parse("H_2O").to_mathml }.value
 ```
 
 A worker Ractor parses and renders on its own — text formats, SMILES,
 molfile, the linter, embedded math, and the wire form (`to_model_json` /
-`from_model_json`). Per-Ractor state lives in `AsciiChem::RactorState`.
+`from_model_json`). The Ractor boundary follows one rule: **global
+read-only content is shared; context is not.**
+
+- `AsciiChem::Global` — the read-only tables (deep-frozen at load) and
+  the few values published explicitly from the main Ractor: the native
+  grammar handle (an immutable Integer) and the chemomer FFI binding
+  modules (stateless C entry points). A worker reads them; a worker
+  cannot publish.
+- `AsciiChem::Context` — everything else is per-Ractor: the grammar and
+  transform instances, the layout backend, the resolver cache. Each
+  Ractor builds its own; `Layout.backend =` configures the current
+  Ractor only.
+
 `to_cml` and `to_structural_svg` stay on the main Ractor for now.
