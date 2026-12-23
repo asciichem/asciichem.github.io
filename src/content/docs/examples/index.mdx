@@ -14,11 +14,11 @@ model, and the rendered MathML.
 ```asciichem
 H_2O
 CuSO_4
+CuSO4 · 5H2O
 ```
 
-(Hydrate notation — the middle-dot separator — is not yet in the
-grammar; carry the water of crystallisation as a separate term or an
-annotation.)
+(Hydrate notation — the middle-dot separator — round-trips too:
+`CuSO4 · 5H2O` → `CuSO4 . 5H_2O`.)
 
 ## Isotopes
 
@@ -68,8 +68,9 @@ CH_2=CH_2
 ```
 
 :::note[Skeletal formulae]
-Skeletal structures (lines and rings) need SVG rendering, which uses
-the `Bond` model. See TODO 13 for the v2 plan.
+Skeletal structures (lines and rings) render as SVG through the
+depiction pipeline (`to_structural_svg`); see
+[Depiction backends](/guides/depiction-backends/).
 :::
 
 ## Electron configurations

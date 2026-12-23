@@ -6,6 +6,35 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-22 — Precompiled artifacts everywhere, Ractor support, and the single plurimath crate
+
+Every Ruby gem and Python wheel in the ecosystem now installs
+precompiled — no Rust toolchain needed — and the Ruby implementation
+runs in worker Ractors.
+
+| | engine | RubyGems | npm | PyPI |
+|---|---|---|---|---|
+| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.10](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
+| **metanorma-plugin-asciichem** | — | [0.1.11](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
+
+- **asciichem-ruby 1.2.20.10** — Ractor support: after one warm-up
+  `AsciiChem.parse` on the main Ractor, a worker Ractor parses and
+  renders on its own (text formats, SMILES, molfile, the linter,
+  embedded math, the wire form); `to_cml` and `to_structural_svg`
+  stay on the main Ractor for now. See [Ractor
+  support](/implement/ruby/).
+- **asciichem-rs 1.2.25** — the optional `math` feature rides the
+  consolidated `plurimath` crate 0.1.2 (the five-crate workspace was
+  folded into one crate).
+- **chemomer-py 1.1.18.2** — the 14-wheel matrix: manylinux2014
+  x86_64/i686/aarch64/armv7l/ppc64le/s390x, musllinux_1_2
+  x86_64/i686/aarch64/armv7l, macOS universal2, and Windows
+  win32/amd64/arm64, plus the sdist. **chemomer-ruby 1.1.18.1** ships
+  precompiled platform gems bundling the engine cdylib.
+- **The Plurimath family** — amath 0.2.16, umath 0.2.13, latexmath
+  1.0.12, mml 2.4.16, plurimath 0.12.24: precompiled platform gems
+  and Ractor-safety across the family; parsanol 1.8.20.7 is out.
+
 ## 2026-12-18 — Floors at the tip, and the citation layer rides Relaton 3.1
 
 Every runtime's dependency floors are now raised to the tip of the net,
@@ -367,20 +396,3 @@ that formatters walk via the visitor pattern.
 
 Read the full breakdown on the [What's new in v0.2](/guides/whats-new/)
 page.
-
-## Planned posts
-
-- **Why we picked `~>` for the dative bond** — ASCII has no dative-bond
-  convention. `~>` was chosen to avoid collision with the reaction arrow
-  (`->`) while evoking the donation direction.
-- **The semantic fix: prefix isotopes bind to atoms** — a deep-dive
-  into why `^14C` and `{}^14C` are semantically different.
-- **Comparing mhchem and AsciiChem** — where the two syntaxes agree,
-  where they disagree, and why we pick our spots.
-- **The canonical model architecture** — three concerns kept MECE:
-  `AsciiChem::Model` (syntax), `Chemicalml::Model` (canonical),
-  `Chemicalml::Cml` (wire format). The translator is the only thing
-  that bridges them.
-- **Linter as first-class concern** — the registry-driven linter
-  design and how `BalanceCheck`, `ValenceCheck`, and
-  `IsotopeSanityCheck` self-register at load time.
