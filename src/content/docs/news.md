@@ -10,9 +10,12 @@ AsciiChem team.
 
 | | engine | RubyGems | npm | PyPI |
 |---|---|---|---|---|
-| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.11](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
+| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.12](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
 | **metanorma-plugin-asciichem** | — | [0.1.11](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
 
+- **asciichem-ruby 1.2.20.12** — raises the `lutaml` floor to 0.12.39 (the
+  float-serialization fix, lutaml#1811) and archives the dead pre-PARG
+  `grammar_rules.rb`. Together with 1.2.20.11:
 - **asciichem-ruby 1.2.20.11** — the Ractor boundary is now stated as an
   architecture instead of a helper. `AsciiChem::Global` holds the global
   read-only content every Ractor may read: the deep-frozen tables (bond
