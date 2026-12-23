@@ -52,6 +52,7 @@ The gem carries the long tail of features that make the contract concrete, on th
 - **Resolution** — `AsciiChem::Resolver` resolves identifiers into substance records against PubChem, OPSIN, and CAS Common Chemistry (all on by default; `sources:` limits the set; `resolve!` cross-checks InChIKeys). See [Structures and resolution](/guides/structures-and-resolution/).
 - **InChI identity** — opt-in engines: the IUPAC `inchi-1` binary (`BinaryEngine`) or the native Rust engine (`NativeEngine` — `gem install chemomer` bundles it, or point `CHEMOMER_LIB` at a built cdylib), plus RInChI for reactions and the `IdentityCrossCheck` linter. CLI: `asciichem identity -i ...`. See [Local identity](/reference/identity/).
 - **Beyond formulas** — crystals, spectra, computational results, Z-matrices, reaction mechanisms all parse into the semantic model and round-trip.
+- **Ractors** — the gem runs in worker Ractors: warm up with one `AsciiChem.parse` on the main Ractor, then a worker parses and renders on its own (text formats, SMILES, molfile, the linter, embedded math, the wire form). `to_cml` and `to_structural_svg` stay on the main Ractor for now.
 - **The CLI** — `convert`, `lint`, `validate`, `resolve`, `cite`, `identity`, `roundtrip`, `parse-cml`, `version`. The Rust crate ships the same eleven-command surface as the `asciichem` binary. See [CLI reference](/reference/cli/).
 
 The authoritative implementation is [asciichem-rs](/implement/rust/);

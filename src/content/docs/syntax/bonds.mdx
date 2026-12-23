@@ -4,7 +4,7 @@ description: Every bond kind AsciiChem supports, with examples and round-trip be
 ---
 
 
-AsciiChem supports **eight bond kinds** in linear notation. The bond
+AsciiChem supports **nine bond kinds** in linear notation. The bond
 grammar uses longest-first alternation so multi-character tokens (like
 `##` and `>-`) are recognised before their single-character prefixes.
 
@@ -20,6 +20,7 @@ grammar uses longest-first alternation so multi-character tokens (like
 | hash      | `-<` | `↓`  | Stereo hash (into page)              |
 | dative    | `~>` | `→`  | Coordinate / dative bond             |
 | wavy      | `~~` | `∼`  | Resonance / delocalised              |
+| aromatic  | `:`  | `:`  | Aromatic (partial) bond              |
 
 ## Examples by chemistry family
 
@@ -100,11 +101,7 @@ The design constraints:
 
 ## What's not here
 
-- **Aromatic bonds** (the partial bond inside an aromatic ring) —
-  v0.2 doesn't have a distinct spelling; use `=`/`-` alternation or
-  the planned ring syntax (TODO 18, 2D structural).
 - **Hydrogen bonds** — typically denoted `...` in literature;
-  AsciiChem v0.2 doesn't have a dedicated kind. Tracked as a possible
-  TODO.
+  AsciiChem has no dedicated kind.
 - **Ionic "bonds"** — not really bonds; represented via charge
   markers on atoms (`Na^+`, `Cl^-`).

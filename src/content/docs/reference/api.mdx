@@ -138,3 +138,15 @@ AsciiChem::Citation.for_molecule(molecule)
 
 The bibitem shape, per-source fields, and the licensing story are on
 [Citing substances](/guides/citing-substances/).
+
+## Ractors
+
+```ruby
+AsciiChem.parse("H_2O")   # main Ractor: warms the engine and shares state
+Ractor.new { AsciiChem.parse("H_2O").to_mathml }.value
+```
+
+A worker Ractor parses and renders on its own — text formats, SMILES,
+molfile, the linter, embedded math, and the wire form (`to_model_json` /
+`from_model_json`). Per-Ractor state lives in `AsciiChem::RactorState`.
+`to_cml` and `to_structural_svg` stay on the main Ractor for now.

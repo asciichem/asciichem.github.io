@@ -73,9 +73,7 @@ The chemist reads `(R)-CH(OH)COOH` and knows which carbon is chiral
 from chemistry knowledge. The parser only sees the prefix — it can't
 know which atom is the stereocentre without structural context.
 
-So stereo is metadata on the molecule. A future 2D structural renderer
-(via elk-rb integration) will be able to attach the marker to the
-specific atom via graph analysis; for now, the molecule-level marker
+So stereo is metadata on the molecule; the molecule-level marker
 preserves the source intent.
 
 ## Children contract
