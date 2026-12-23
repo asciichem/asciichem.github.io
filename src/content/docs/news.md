@@ -6,6 +6,36 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-23 — The Ractor boundary as a Context architecture
+
+| | engine | RubyGems | npm | PyPI |
+|---|---|---|---|---|
+| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.11](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
+| **metanorma-plugin-asciichem** | — | [0.1.11](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
+
+- **asciichem-ruby 1.2.20.11** — the Ractor boundary is now stated as an
+  architecture instead of a helper. `AsciiChem::Global` holds the global
+  read-only content every Ractor may read: the deep-frozen tables (bond
+  kinds, elements, valences, citation profiles, registries), plus the few
+  values published explicitly from the main Ractor — the native grammar
+  handle, the chemomer FFI binding modules, the resolver / identifier /
+  linter registries. `AsciiChem::Context` holds everything else per-Ractor
+  and never shares it: the grammar and transform instances, the layout
+  backend (`Layout.backend =` configures the current Ractor only), the
+  resolver cache. A worker write to `Global` raises. The release also
+  replaces the `json` gem with `Yeptris::JSON`, runs RuboCop in CI against
+  a baseline, adds Ruby 4.0 to the test matrix, and backfills the changelog.
+- **chemomer-ruby 1.1.18.2** — the same architecture for the FFI bindings:
+  `Chemomer::Global` publishes the binding modules, a worker reads them and
+  cannot publish; the gem's CI now gates the v0.3.77 oracle corpus
+  (116,892 fixtures) and Ruby 4.0.
+- **chemomer** — the engine README states the v0.3.77 corpus pin; the
+  chemomer-py and chemomer-ts CI jobs bump `CORPUS_REF` to v0.3.77; the
+  chemomer site adds a Quick start with one snippet per binding.
+- **Site** — stale claims corrected across the syntax and reference pages,
+  including the aromatic bond and hydrate notation; dependency floors
+  raised.
+
 ## 2026-12-22 — Precompiled artifacts everywhere, Ractor support, and the single plurimath crate
 
 Every Ruby gem and Python wheel in the ecosystem now installs

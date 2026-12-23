@@ -14,13 +14,17 @@ one parse engine runs everywhere.**
 
 <CardGrid stagger>
   <Card title="Ractor support; precompiled artifacts (December 2026)" icon="seti:ruby">
-    asciichem-ruby 1.2.20.10 runs in worker **Ractors** — parse, the
-    text formats, SMILES, molfile, the linter, embedded math and the
-    wire form. Every Ruby gem and Python wheel installs precompiled:
-    chemomer-py 1.1.18.2 ships the 14-wheel matrix, chemomer-ruby
-    1.1.18.1 and the Plurimath-family gems ship precompiled platform
-    gems. asciichem-rs 1.2.25 rides the consolidated `plurimath` crate
-    0.1.2. See [Ractor support](/implement/ruby/).
+    asciichem-ruby 1.2.20.11 and chemomer-ruby 1.1.18.2 run in worker
+    **Ractors** under a Context architecture: global read-only content is
+    shared through `Global` (deep-frozen tables; the grammar handle, FFI
+    bindings and registries published explicitly from the main Ractor),
+    everything else is per-Ractor `Context` — the grammar and transform
+    instances, the layout backend, the resolver cache. Every Ruby gem and
+    Python wheel installs precompiled: chemomer-py 1.1.18.2 ships the
+    14-wheel matrix, chemomer-ruby 1.1.18.2 and the Plurimath-family gems
+    ship precompiled platform gems. asciichem-rs 1.2.25 rides the
+    consolidated `plurimath` crate 0.1.2. See [Ractor
+    support](/implement/ruby/).
   </Card>
   <Card title="Embedded math in every runtime (December 2026)" icon="seti:json">
     Embedded math (`` `K_c = 1` ``) renders through the **Plurimath
@@ -37,7 +41,7 @@ one parse engine runs everywhere.**
     `relaton-bib` retired), the Rust crate's optional `math` feature
     rides the `plurimath` crate 0.1.2, and the shared contract Gemfiles carry
     the current json_schemer/lutaml-model floors. Releases: gem
-    1.2.20.10, PyPI 1.2.20.4, npm 1.2.23, crates.io 1.2.25, plugin
+    1.2.20.11, PyPI 1.2.20.4, npm 1.2.23, crates.io 1.2.25, plugin
     0.1.11.
   </Card>
 </CardGrid>
