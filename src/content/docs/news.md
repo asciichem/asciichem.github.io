@@ -6,6 +6,20 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-25 — The layout surfaces run in worker Ractors: elkrb 2.0.3, asciichem-ruby 1.2.20.15
+
+The last main-Ractor-only surfaces are gone. [elkrb 2.0.3](https://github.com/claricle/elkrb/releases/tag/v2.0.3)
+ships the shareable class-level layout registry and option constants
+(claricle/elkrb#119) and the lutaml 0.12 drift fix (#122), so
+`to_structural_svg`, the laid molfile writer and the InChI identity
+pipe run in a worker. Turning the gem's capability-gated examples on
+exposed one more unshareable table on our side: the structural SVG's
+bond strategy Procs (a shallow `.freeze` leaves them unshareable) —
+**asciichem-ruby 1.2.20.15** makes that table global content through
+`Global.freeze` and updates the README, ARCHITECTURE and this site.
+The gemspec's elkrb range still admits older releases; the examples
+stay capability-gated and skip there.
+
 ## 2026-12-25 — The Ractor deep audit: every surface probed, `warm_for_ractors!`
 
 A worker-Ractor probe over every public surface of asciichem-ruby (Ruby
@@ -35,7 +49,7 @@ sweep of every constant; chemomer-ruby audited the same way (clean).
 
 | | engine | RubyGems | npm | PyPI |
 |---|---|---|---|---|
-| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.14](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
+| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.15](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
 | **metanorma-plugin-asciichem** | — | [0.1.11](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
 
 - **asciichem-ruby 1.2.20.12** — raises the `lutaml` floor to 0.12.39 (the
