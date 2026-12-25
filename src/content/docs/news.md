@@ -6,11 +6,36 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-25 — The Ractor deep audit: every surface probed, `warm_for_ractors!`
+
+A worker-Ractor probe over every public surface of asciichem-ruby (Ruby
+3.3 and 4.0), a static scan for class-level state, and a shareability
+sweep of every constant; chemomer-ruby audited the same way (clean).
+
+- **asciichem-ruby 1.2.20.14** (with 1.2.20.13) — `AsciiChem.warm_for_ractors!`
+  is the documented warm-up: it publishes the first-use global content
+  (the PARG grammar handle, the CML schema registration, the linter and
+  wire registries, the chemomer bindings when an engine resolves), then
+  resolves every lazily loaded constant — the gem's tree and lutaml's /
+  yeptris's (Ruby 3.3 forbids autoload in a worker). Workers now also
+  run CML, resolver and citation over a recorded transport or the
+  cache, and the RInChI text edges. Fixed along the way: the resolver
+  adapter's DSL configuration was unshareable; `Rinchi::NativeEngine`
+  lacked the `identity` the `Rinchi.identity_for` contract drives; the
+  embedded-math graft lost its explicit namespace under moxml 0.6.65+
+  (restated on the assembled tree); a live lookup from a worker on Ruby
+  3.3 now explains itself instead of raising the stdlib's Timeout
+  isolation error. Still main-Ractor-only: the elkrb-backed layout
+  surfaces (claricle/elkrb#119, fix offered) — their spec examples are
+  gated on a capability probe and switch on when elkrb ships it.
+- **chemomer-ruby** — its Ractor spec now covers AuxInfo, the SMILES
+  identity, the RInChI lines and the decode table in workers.
+
 ## 2026-12-23 — The Ractor boundary as a Context architecture
 
 | | engine | RubyGems | npm | PyPI |
 |---|---|---|---|---|
-| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.12](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
+| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.14](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
 | **metanorma-plugin-asciichem** | — | [0.1.11](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
 
 - **asciichem-ruby 1.2.20.12** — raises the `lutaml` floor to 0.12.39 (the
