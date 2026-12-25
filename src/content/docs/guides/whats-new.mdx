@@ -14,7 +14,7 @@ one parse engine runs everywhere.**
 
 <CardGrid stagger>
   <Card title="Ractor support; precompiled artifacts (December 2026)" icon="seti:ruby">
-    asciichem-ruby 1.2.20.15 and chemomer-ruby 1.1.18.3 run in worker
+    asciichem-ruby 1.2.20.16 and chemomer-ruby 1.1.18.3 run in worker
     **Ractors** under a Context architecture: global read-only content is
     shared through `Global` (deep-frozen tables; the grammar handle, FFI
     bindings and registries published explicitly from the main Ractor),
@@ -23,9 +23,9 @@ one parse engine runs everywhere.**
     `AsciiChem.warm_for_ractors!` is the one-call warm-up: it publishes
     the global content and resolves every lazy load (Ruby 3.3 forbids
     autoload in a worker); CML, the resolver/citation paths and the
-    RInChI text edges run in workers too, and on elkrb 2.0.3+ (shareable
-    layout registry) so do the structural SVG, the laid molfile writer
-    and the InChI identity pipe. Every Ruby gem and
+    RInChI text edges run in workers too, and — on the `elkrb` 2.0.3
+    floor (shareable layout registry) — so do the structural SVG, the
+    laid molfile writer and the InChI identity pipe. Every Ruby gem and
     Python wheel installs precompiled: chemomer-py 1.1.18.2 ships the
     14-wheel matrix, chemomer-ruby 1.1.18.2 and the Plurimath-family gems
     ship precompiled platform gems. asciichem-rs 1.2.25 rides the
