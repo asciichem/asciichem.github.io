@@ -6,6 +6,35 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-26 — Ruby 4.1: every Ruby gem verified on 4.1.0, CI legs added; upstream native builds pending
+
+Ruby 4.1.0 landed on 2026-12-25. Every Ruby gem in the ecosystem was
+verified on 4.1.0 the same day and given its CI leg:
+
+- **asciichem-ruby 1.2.20.17** — the full suite passes on 4.1.0
+  (4410 examples, 0 failures) with parsanol and lutaml built from
+  source; the gem's own code needs no change. The `4.1` leg is
+  informational until two upstream native builds land: parsanol ships
+  no 4.1 MRI bundle (its FFI tier lacks the grammar-handle entry
+  point; parsanol-ruby#736) and lutaml's 4.1 bundle was built on a
+  preview and aborts on 4.1.0 final (lutaml#1936).
+- **chemomer-ruby 1.1.18.4** — green on 4.1.0; the platform gems
+  carry the engine cdylib through FFI, so there is no Ruby-ABI
+  coupling and the `4.1` leg is required.
+- **metanorma-plugin-asciichem** — the CI matrix had stopped at 3.4;
+  `4.0` and `4.1` join as informational legs (plugin#28). Its 3.3 leg
+  is red through no fault of its own: metanorma 3.6.15 calls
+  `Ractor.main?` — a Ruby 3.4+ predicate — at load
+  (metanorma/metanorma#2032, fix offered in #2034).
+- **elkrb** — `4.1` joins the `rake` and `golden` test matrices (the
+  4.1 + windows-latest combination is excluded — ruby-builder ships no
+  4.1 for Windows yet) and the pinned `ruby/setup-ruby` learns the 4.1
+  previews; the 4.1 ubuntu and macOS legs passed, so 4.1 is required.
+
+Until `ruby/setup-ruby` lists 4.1.0, a `4.1` CI leg resolves to the
+latest 4.1.x it knows (the preview); the informational legs turn
+required when parsanol and lutaml publish their 4.1 builds.
+
 ## 2026-12-25 — The layout surfaces run in worker Ractors: elkrb 2.0.3, asciichem-ruby 1.2.20.15
 
 The last main-Ractor-only surfaces are gone. [elkrb 2.0.3](https://github.com/claricle/elkrb/releases/tag/v2.0.3)
@@ -50,7 +79,7 @@ sweep of every constant; chemomer-ruby audited the same way (clean).
 
 | | engine | RubyGems | npm | PyPI |
 |---|---|---|---|---|
-| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.16](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
+| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.17](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
 | **metanorma-plugin-asciichem** | — | [0.1.11](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
 
 - **asciichem-ruby 1.2.20.12** — raises the `lutaml` floor to 0.12.39 (the
