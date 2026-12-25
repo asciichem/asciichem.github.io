@@ -149,7 +149,7 @@ Ractor.new { AsciiChem.parse("H_2O").to_mathml }.value
 A worker Ractor then runs on its own: the text formats, embedded math,
 CML (`to_cml`, `Cml.parse`), the wire form (`to_model_json` /
 `from_model_json`), SMILES, the molfile round-trip (authored and laid),
-the structural SVG and the InChI identity pipe (elkrb 2.0.3+), the
+the structural SVG and the InChI identity pipe, the
 linter, resolver and citation over an injected transport or the
 cache, and the RInChI text edges. The Ractor boundary
 follows one rule: **global read-only content is shared; context is
@@ -175,10 +175,9 @@ the slowest part (the Plurimath typed-model load) when a worker never
 renders embedded math.
 
 The structural SVG, the laid molfile writer and the InChI identity pipe
-need elkrb 2.0.3+ — its class-level layout registry and option constants
-are shareable there (claricle/elkrb#119); on an older elkrb in the
-supported range those three surfaces stay on the main Ractor, and the
-gem's spec examples are capability-gated the same way.
+run in a worker on the gem's `elkrb` floor (2.0.3, the first release
+whose class-level layout registry and option constants are shareable —
+claricle/elkrb#119); the gem's spec runs them unconditionally.
 
 Still main-Ractor-only: a
 live network lookup on Ruby 3.3 (the transport raises an

@@ -17,8 +17,9 @@ exposed one more unshareable table on our side: the structural SVG's
 bond strategy Procs (a shallow `.freeze` leaves them unshareable) —
 **asciichem-ruby 1.2.20.15** makes that table global content through
 `Global.freeze` and updates the README, ARCHITECTURE and this site.
-The gemspec's elkrb range still admits older releases; the examples
-stay capability-gated and skip there.
+**1.2.20.16** then moves the gem's `elkrb` floor to `~> 2.0.3`: the
+three surfaces are Ractor-safe on every elkrb in range, so the
+spec's capability gate is gone and its examples run unconditionally.
 
 ## 2026-12-25 — The Ractor deep audit: every surface probed, `warm_for_ractors!`
 
@@ -49,7 +50,7 @@ sweep of every constant; chemomer-ruby audited the same way (clean).
 
 | | engine | RubyGems | npm | PyPI |
 |---|---|---|---|---|
-| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.15](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
+| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.16](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
 | **metanorma-plugin-asciichem** | — | [0.1.11](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
 
 - **asciichem-ruby 1.2.20.12** — raises the `lutaml` floor to 0.12.39 (the
