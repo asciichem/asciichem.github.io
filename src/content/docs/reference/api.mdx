@@ -142,23 +142,41 @@ The bibitem shape, per-source fields, and the licensing story are on
 ## Ractors
 
 ```ruby
-AsciiChem.parse("H_2O")   # main Ractor: warms the engine, publishes global content
+AsciiChem.warm_for_ractors!   # main Ractor: publishes global content, resolves every lazy load
 Ractor.new { AsciiChem.parse("H_2O").to_mathml }.value
 ```
 
-A worker Ractor parses and renders on its own — text formats, SMILES,
-molfile, the linter, embedded math, and the wire form (`to_model_json` /
-`from_model_json`). The Ractor boundary follows one rule: **global
-read-only content is shared; context is not.**
+A worker Ractor then runs on its own: the text formats, embedded math,
+CML (`to_cml`, `Cml.parse`), the wire form (`to_model_json` /
+`from_model_json`), SMILES, molfile round-trips with authored
+coordinates, the linter, resolver and citation over an injected
+transport or the cache, and the RInChI text edges. The Ractor boundary
+follows one rule: **global read-only content is shared; context is
+not.**
 
 - `AsciiChem::Global` — the read-only tables (deep-frozen at load) and
   the few values published explicitly from the main Ractor: the native
-  grammar handle (an immutable Integer) and the chemomer FFI binding
-  modules (stateless C entry points). A worker reads them; a worker
-  cannot publish.
+  grammar handle (an immutable Integer), the chemomer FFI binding
+  modules (stateless C entry points), the adapter DSL configuration. A
+  worker reads them; a worker cannot publish.
 - `AsciiChem::Context` — everything else is per-Ractor: the grammar and
   transform instances, the layout backend, the resolver cache. Each
   Ractor builds its own; `Layout.backend =` configures the current
   Ractor only.
 
-`to_cml` and `to_structural_svg` stay on the main Ractor for now.
+`warm_for_ractors!` is the documented warm-up: Ruby 3.3 forbids autoload
+in a worker, so it publishes the first-use global content (one parse
+gives the PARG grammar handle; the CML schema, linter and wire
+registrations; the chemomer bindings when an engine resolves), then
+resolves every lazily loaded constant — the gem's tree and lutaml's /
+yeptris's. No network. `warm_for_ractors!(embedded_math: false)` skips
+the slowest part (the Plurimath typed-model load) when a worker never
+renders embedded math.
+
+Still main-Ractor-only: the elkrb-backed layout surfaces —
+`to_structural_svg`, `Molfile.write` with the default `layout: true`,
+and the InChI identity pipe (it writes a laid molfile) — until elkrb's
+class-level layout registry is shareable (claricle/elkrb#119); and a
+live network lookup on Ruby 3.3 (the transport raises an
+`AsciiChem::Error` saying so — resolve once on the main Ractor, the
+cache serves the workers).
