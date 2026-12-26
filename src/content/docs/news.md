@@ -14,12 +14,12 @@ amath, latexmath and umath carry the canary leg):
 
 - **`ruby-head` canary leg** — informational (`continue-on-error`), so
   the next Ruby's breakages surface before a release. On its first run
-  it caught a real one: parsanol's platform gem ships extension
-  directories for released Rubies only, so on the development ABI the
-  gem falls into its FFI tier, which lacks `Native._register_grammar`
-  (filed as parsanol/parsanol-ruby#775). The canary now builds the
-  native gems from source for the dev ABI, and the full asciichem
-  suite passes on Ruby 4.2.0-dev.
+  it caught a real one: precompiled extensions target the released ABI,
+  and on the development build parsanol's platform-gem extension does
+  not load, so the gem falls into its FFI tier, which lacks
+  `Native._register_grammar` (filed as parsanol/parsanol-ruby#775). The
+  canary now builds the native gems from source, and the full asciichem
+  suite passes on `ruby-head` (`ruby 4.1.0dev`).
 - **Published-gem smoke** — the *released* gem and its released
   dependencies, installed from RubyGems in a clean `GEM_HOME` on every
   supported Ruby and driven through the user path (library, CLI, native

@@ -36,11 +36,11 @@ no longer depends on lutaml-model.
 
 - **Test matrix** — the suite on 3.3, 3.4, 4.0 and 4.1 (`ruby-head` as an
   informational canary). The canary builds the native gems from source —
-  no precompiled extension exists for a development ABI (parsanol's
-  platform gem carries extension directories for released Rubies only;
-  without the source build parsanol falls into its FFI tier, which lacks
-  `Native._register_grammar` — parsanol/parsanol-ruby#775). On its first
-  run the full asciichem suite passed on Ruby 4.2.0-dev.
+  precompiled extensions target the released ABI, and on the development
+  build the platform gem's extension does not load, so parsanol falls
+  into its FFI tier, which lacks `Native._register_grammar`
+  (parsanol/parsanol-ruby#775). On its first run the full asciichem
+  suite passed on `ruby-head` (`ruby 4.1.0dev`).
 - **Published-gem smoke** — the *released* gem and its released
   dependencies installed from RubyGems on each supported Ruby; a
   dependency that admits a Ruby and still fails at load is caught the
