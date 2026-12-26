@@ -10,7 +10,7 @@ release.
 
 | Gem | Rubies | Precompiled | CI 4.1 leg | Notes |
 |---|---|---|---|---|
-| `asciichem` (1.2.20.19) | 3.3–4.1 | deps only (pure Ruby) | required | parsanol 1.8.21.6 + lutaml 0.12.48 ship 4.1 native builds |
+| `asciichem` (1.2.20.20) | 3.3–4.1 | deps only (pure Ruby) | required | parsanol 1.8.21.6 + lutaml 0.12.48 ship 4.1 native builds |
 | `chemomer` (1.1.18.4) | 3.3–4.1 | 7 platform gems | required (ubuntu + macOS) | FFI cdylib — no Ruby-ABI coupling |
 | `metanorma-plugin-asciichem` (0.1.13) | 3.3–4.1 | — | required | needs metanorma 3.6.16+ on Ruby 3.3 (`Ractor.main?`) |
 | `elkrb` (2.0.5) | 3.3–4.1 | — | required (ubuntu + macOS) | 4.1 + windows excluded: no ruby-builder 4.1 for Windows |
@@ -26,10 +26,21 @@ Everything resolves precompiled on 4.1 (no Rust toolchain): parsanol
 1.8.21.6, lutaml 0.12.48 and the Plurimath family carry 4.1 platform
 gems.
 
+Do not pass `--force`: it bypasses `required_ruby_version`, and on 4.1
+that installs prism 2.3.0's platform gem (its cap is `< 4.1.dev`), after
+which the installed `asciichem` executable fails to resolve its gems.
+The executable clash that once needed `--force` is gone — loc_marc 0.2.4
+no longer depends on lutaml-model.
+
 ## What the CI verifies
 
 - **Test matrix** — the suite on 3.3, 3.4, 4.0 and 4.1 (`ruby-head` as an
-  informational canary).
+  informational canary). The canary builds the native gems from source —
+  no precompiled extension exists for a development ABI (parsanol's
+  platform gem carries extension directories for released Rubies only;
+  without the source build parsanol falls into its FFI tier, which lacks
+  `Native._register_grammar` — parsanol/parsanol-ruby#775). On its first
+  run the full asciichem suite passed on Ruby 4.2.0-dev.
 - **Published-gem smoke** — the *released* gem and its released
   dependencies installed from RubyGems on each supported Ruby; a
   dependency that admits a Ruby and still fails at load is caught the

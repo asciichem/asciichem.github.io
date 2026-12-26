@@ -6,6 +6,41 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-26 — CI hardened: ruby-head canary, published-gem smoke, nightly readiness
+
+Every Ruby repository in the ecosystem now runs the same checks
+(asciichem-ruby 1.2.20.20; chemomer-ruby, elkrb, metanorma-plugin-asciichem,
+amath, latexmath and umath carry the canary leg):
+
+- **`ruby-head` canary leg** — informational (`continue-on-error`), so
+  the next Ruby's breakages surface before a release. On its first run
+  it caught a real one: parsanol's platform gem ships extension
+  directories for released Rubies only, so on the development ABI the
+  gem falls into its FFI tier, which lacks `Native._register_grammar`
+  (filed as parsanol/parsanol-ruby#775). The canary now builds the
+  native gems from source for the dev ABI, and the full asciichem
+  suite passes on Ruby 4.2.0-dev.
+- **Published-gem smoke** — the *released* gem and its released
+  dependencies, installed from RubyGems in a clean `GEM_HOME` on every
+  supported Ruby and driven through the user path (library, CLI, native
+  InChI engine, a worker Ractor). A dependency that admits a Ruby and
+  fails at load turns red the day it ships — lutaml 0.12.47's 4.1
+  bundle and parsanol 1.8.21.3 did exactly that during the 4.1 wave.
+- **Nightly readiness** — a scheduled fresh dependency resolution and
+  smoke on 4.1 and `ruby-head`.
+- **Ractor scaling benchmark** — `benchmarks/ractor_benchmark.rb`
+  (main Ractor vs 2/4/8 workers). The workers are correct, but there is
+  no throughput gain yet: the native PARG parse holds the GVL, so the
+  workers serialize (parsanol/parsanol-ruby#773).
+
+Two install-time findings from the wave are recorded on the
+[Supported Rubies](/guides/supported-rubies/) page: `gem install
+--force` bypasses `required_ruby_version` (on 4.1 it installed prism
+2.3.0's platform gem, whose cap is `< 4.1.dev`, and the installed CLI
+then failed to resolve), and the lutaml-model executable clash that
+once required `--force` is gone (loc_marc 0.2.4 no longer depends on
+lutaml-model).
+
 ## 2026-12-26 — Ruby 4.1: every Ruby gem released with 4.1 support
 
 Ruby 4.1.0 landed on 2026-12-25. Every Ruby gem in the ecosystem was

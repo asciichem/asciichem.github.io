@@ -14,7 +14,7 @@ one parse engine runs everywhere.**
 
 <CardGrid stagger>
   <Card title="Ractor support; precompiled artifacts (December 2026)" icon="seti:ruby">
-    asciichem-ruby 1.2.20.18 and chemomer-ruby 1.1.18.4 run in worker
+    asciichem-ruby 1.2.20.20 and chemomer-ruby 1.1.18.4 run in worker
     **Ractors** under a Context architecture: global read-only content is
     shared through `Global` (deep-frozen tables; the grammar handle, FFI
     bindings and registries published explicitly from the main Ractor),
@@ -29,8 +29,11 @@ one parse engine runs everywhere.**
     Python wheel installs precompiled: chemomer-py 1.1.18.2 ships the
     14-wheel matrix, chemomer-ruby 1.1.18.2 and the Plurimath-family gems
     ship precompiled platform gems. asciichem-rs 1.2.25 rides the
-    consolidated `plurimath` crate 0.1.2. See [Ractor
-    support](/implement/ruby/).
+    consolidated `plurimath` crate 0.1.2. The CI line is hardened the
+    same way — a `ruby-head` canary leg, a published-gem smoke on every
+    supported Ruby, a nightly readiness run and a Ractor scaling
+    benchmark; see [Supported Rubies](/guides/supported-rubies/) and
+    [Ractor support](/implement/ruby/).
   </Card>
   <Card title="Embedded math in every runtime (December 2026)" icon="seti:json">
     Embedded math (`` `K_c = 1` ``) renders through the **Plurimath
