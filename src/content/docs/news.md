@@ -11,13 +11,12 @@ AsciiChem team.
 Ruby 4.1.0 landed on 2026-12-25. Every Ruby gem in the ecosystem was
 verified on 4.1.0 the same day and given its CI leg:
 
-- **asciichem-ruby 1.2.20.17** — the full suite passes on 4.1.0
-  (4410 examples, 0 failures) with parsanol and lutaml built from
-  source; the gem's own code needs no change. The `4.1` leg is
-  informational until two upstream native builds land: parsanol ships
-  no 4.1 MRI bundle (its FFI tier lacks the grammar-handle entry
-  point; parsanol-ruby#736) and lutaml's 4.1 bundle was built on a
-  preview and aborts on 4.1.0 final (lutaml#1936).
+- **asciichem-ruby 1.2.20.18** — the full suite passes on 4.1.0
+  (4410 examples, 0 failures) with parsanol 1.8.21.6's 4.1 MRI bundle,
+  and the `4.1` CI leg is required. (1.2.20.17 first ran the leg
+  informational while upstream native builds were pending: parsanol
+  shipped its 4.1 bundle in 1.8.21.6; lutaml's linux 4.1 bundle works,
+  its darwin one is still pending — lutaml#1945.)
 - **chemomer-ruby 1.1.18.4** — green on 4.1.0; the platform gems
   carry the engine cdylib through FFI, so there is no Ruby-ABI
   coupling and the `4.1` leg is required.
@@ -31,9 +30,9 @@ verified on 4.1.0 the same day and given its CI leg:
   4.1 for Windows yet) and the pinned `ruby/setup-ruby` learns the 4.1
   previews; the 4.1 ubuntu and macOS legs passed, so 4.1 is required.
 
-Until `ruby/setup-ruby` lists 4.1.0, a `4.1` CI leg resolves to the
-latest 4.1.x it knows (the preview); the informational legs turn
-required when parsanol and lutaml publish their 4.1 builds.
+`ruby/setup-ruby` v1.350.0 lists 4.1.0 (`v1` tracks it); the plugin's
+legs stay informational until lutaml publishes its 4.1.0-final
+platform build everywhere.
 
 ## 2026-12-25 — The layout surfaces run in worker Ractors: elkrb 2.0.3, asciichem-ruby 1.2.20.15
 
@@ -79,7 +78,7 @@ sweep of every constant; chemomer-ruby audited the same way (clean).
 
 | | engine | RubyGems | npm | PyPI |
 |---|---|---|---|---|
-| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.17](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
+| **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.18](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
 | **metanorma-plugin-asciichem** | — | [0.1.11](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
 
 - **asciichem-ruby 1.2.20.12** — raises the `lutaml` floor to 0.12.39 (the
