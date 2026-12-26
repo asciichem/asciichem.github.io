@@ -6,10 +6,10 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
-## 2026-12-26 — Ruby 4.1: every Ruby gem verified on 4.1.0, CI legs added; upstream native builds pending
+## 2026-12-26 — Ruby 4.1: every Ruby gem released with 4.1 support
 
 Ruby 4.1.0 landed on 2026-12-25. Every Ruby gem in the ecosystem was
-verified on 4.1.0 the same day and given its CI leg:
+verified on 4.1.0, given its CI leg, and patched the same day:
 
 - **asciichem-ruby 1.2.20.18** — the full suite passes on 4.1.0
   (4410 examples, 0 failures) with parsanol 1.8.21.6's 4.1 MRI bundle,
@@ -17,22 +17,25 @@ verified on 4.1.0 the same day and given its CI leg:
   informational while upstream native builds were pending: parsanol
   shipped its 4.1 bundle in 1.8.21.6; lutaml's linux 4.1 bundle works,
   its darwin one is still pending — lutaml#1945.)
-- **chemomer-ruby 1.1.18.4** — green on 4.1.0; the platform gems
-  carry the engine cdylib through FFI, so there is no Ruby-ABI
-  coupling and the `4.1` leg is required.
-- **metanorma-plugin-asciichem** — the CI matrix had stopped at 3.4;
-  `4.0` and `4.1` join as informational legs (plugin#28). Its 3.3 leg
-  is red through no fault of its own: metanorma 3.6.15 calls
-  `Ractor.main?` — a Ruby 3.4+ predicate — at load
-  (metanorma/metanorma#2032, fix offered in #2034).
-- **elkrb** — `4.1` joins the `rake` and `golden` test matrices (the
-  4.1 + windows-latest combination is excluded — ruby-builder ships no
-  4.1 for Windows yet) and the pinned `ruby/setup-ruby` learns the 4.1
-  previews; the 4.1 ubuntu and macOS legs passed, so 4.1 is required.
-
-`ruby/setup-ruby` v1.350.0 lists 4.1.0 (`v1` tracks it); the plugin's
-legs stay informational until lutaml publishes its 4.1.0-final
-platform build everywhere.
+- **chemomer-ruby 1.1.18.4** — green on 4.1.0 (ubuntu and macOS); the
+  platform gems carry the engine cdylib through FFI, so there is no
+  Ruby-ABI coupling and the `4.1` leg is required.
+- **elkrb 2.0.4** — `4.1` joins the `rake` and `golden` test matrices
+  (the 4.1 + windows-latest combination is excluded — ruby-builder
+  ships no 4.1 for Windows yet); the ubuntu 4.1 leg is required and
+  green on 4.1.0 final, the macOS one stays informational until
+  lutaml's darwin 4.1 bundle loads on 4.1.0 final (lutaml#1945).
+  `ruby/setup-ruby` floats at `v1` everywhere (v1.350.0 lists 4.1.0).
+- **metanorma-plugin-asciichem 0.1.12** — the CI matrix had stopped at
+  3.4; `4.0` and `4.1` join as informational legs and both pass on
+  4.1.0 final. The 3.3 leg is green again with **metanorma 3.6.16**,
+  which carries the `Ractor.main?` fix (metanorma/metanorma#2032 —
+  3.6.15 called the Ruby 3.4+ predicate at load); the suite supplies
+  the predicate on 3.3 until the metanorma floor reaches 3.6.16.
+- **The Plurimath family** — amath 0.2.19, latexmath 1.0.14 and umath
+  0.2.15 ship 4.1 platform gems (12 platforms each), cross-built on the
+  rake-compiler-dock 1.13.0.rc2 base with the rb-sys image recipe while
+  the stable 4.1.0-final image is pending (rake-compiler-dock#222).
 
 ## 2026-12-25 — The layout surfaces run in worker Ractors: elkrb 2.0.3, asciichem-ruby 1.2.20.15
 
@@ -79,7 +82,7 @@ sweep of every constant; chemomer-ruby audited the same way (clean).
 | | engine | RubyGems | npm | PyPI |
 |---|---|---|---|---|
 | **asciichem** | [1.2.25](https://crates.io/crates/asciichem) | [1.2.20.18](https://rubygems.org/gems/asciichem) | `1.2.23` | [1.2.20.4](https://pypi.org/project/asciichem/) |
-| **metanorma-plugin-asciichem** | — | [0.1.11](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
+| **metanorma-plugin-asciichem** | — | [0.1.12](https://rubygems.org/gems/metanorma-plugin-asciichem) | — | — |
 
 - **asciichem-ruby 1.2.20.12** — raises the `lutaml` floor to 0.12.39 (the
   float-serialization fix, lutaml#1811) and archives the dead pre-PARG
