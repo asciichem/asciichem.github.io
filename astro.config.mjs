@@ -99,6 +99,7 @@ export default defineConfig({
             { label: "TypeScript", slug: "implement/typescript" },
             { label: "Python", slug: "implement/python" },
             { label: "Rust", slug: "implement/rust" },
+            { label: "Supported Rubies", slug: "guides/supported-rubies" },
           ],
         },
         {

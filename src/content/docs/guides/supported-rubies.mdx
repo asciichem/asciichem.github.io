@@ -1,0 +1,59 @@
+---
+title: Supported Rubies
+description: Which Ruby versions each gem in the ecosystem supports, what installs precompiled, and how the support is verified (CI legs, published-gem smoke, nightly readiness, ruby-head canary).
+---
+
+Every Ruby gem in the ecosystem is verified on Ruby **3.3, 3.4, 4.0 and
+4.1** (released 2026-12-25), with a `ruby-head` canary leg
+(`continue-on-error`) so the next Ruby's breakages surface before a
+release.
+
+| Gem | Rubies | Precompiled | CI 4.1 leg | Notes |
+|---|---|---|---|---|
+| `asciichem` (1.2.20.19) | 3.3–4.1 | deps only (pure Ruby) | required | parsanol 1.8.21.6 + lutaml 0.12.48 ship 4.1 native builds |
+| `chemomer` (1.1.18.4) | 3.3–4.1 | 7 platform gems | required (ubuntu + macOS) | FFI cdylib — no Ruby-ABI coupling |
+| `metanorma-plugin-asciichem` (0.1.13) | 3.3–4.1 | — | required | needs metanorma 3.6.16+ on Ruby 3.3 (`Ractor.main?`) |
+| `elkrb` (2.0.5) | 3.3–4.1 | — | required (ubuntu + macOS) | 4.1 + windows excluded: no ruby-builder 4.1 for Windows |
+| `amath` / `latexmath` / `umath` | 3.2–4.1 | 12 platform gems each | 4.1 platform gems | 4.1 cross-built on rake-compiler-dock 1.13.0; Windows ships 3.2–4.0 |
+
+## Install on Ruby 4.1
+
+```bash
+gem install asciichem chemomer
+```
+
+Everything resolves precompiled on 4.1 (no Rust toolchain): parsanol
+1.8.21.6, lutaml 0.12.48 and the Plurimath family carry 4.1 platform
+gems.
+
+## What the CI verifies
+
+- **Test matrix** — the suite on 3.3, 3.4, 4.0 and 4.1 (`ruby-head` as an
+  informational canary).
+- **Published-gem smoke** — the *released* gem and its released
+  dependencies installed from RubyGems on each supported Ruby; a
+  dependency that admits a Ruby and still fails at load is caught the
+  day it ships (asciichem-ruby, chemomer-ruby; the Plurimath gems smoke
+  the built platform gems on 3.4 and 4.1).
+- **Nightly readiness** — a scheduled fresh dependency resolution + smoke
+  on 4.1 and `ruby-head`.
+- **`ruby/setup-ruby@v1`** everywhere; the floating `v1` tag tracks the
+  latest version list (4.1.0 arrived in v1.350.0).
+
+## Ractors on 4.1
+
+The Ruby gems run in worker Ractors under the Context architecture
+(`Global` read-only content; per-Ractor `Context`). Two facts hold on
+every Ruby from 3.3 to 4.1:
+
+- a main-registered autoload constant is **not visible in a worker**
+  (`UnsafeError` on 3.3, `NameError` on 3.4+), so
+  `AsciiChem.warm_for_ractors!` resolves every lazily loaded constant on
+  the main Ractor before workers spawn;
+- `Ractor.main?` exists on Ruby 3.4+ only — use
+  `Ractor.current == Ractor.main`.
+
+Throughput: workers produce identical results, but the native PARG parse
+still holds the GVL, so parallel parsing does not scale yet
+(parsanol/parsanol-ruby#773). See
+[Ractor support](/reference/api/#ractors).
