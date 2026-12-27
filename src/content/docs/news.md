@@ -6,6 +6,27 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-27 — Runtime hardening: Node/Python/Rust coverage, published-artifact smoke, nightly readiness
+
+The non-Ruby implementations now run the same CI line the Ruby gems got
+the day before (asciichem-ts#97, asciichem-py#101, asciichem-rs#114):
+
+- **Version coverage** — the TypeScript suite on Node 20, 22, 24 and 26
+  (24 "Krypton" and 26 "Lithium" are the current LTS lines); the Python
+  suite on 3.10–3.15 (its whole declared range) plus a `3.16-dev`
+  canary; the Rust suite on stable plus a `nightly` canary (fmt and
+  clippy stay stable-only).
+- **Published-artifact smoke** — the *released* package from npm, PyPI
+  or crates.io, installed in a clean scratch project on every supported
+  version and driven through the user path (CLI and library): a
+  dependency that admits a version and fails at load turns red the day
+  it ships.
+- **Nightly readiness** — a scheduled fresh install of the released
+  package on the newest version lines and the canaries.
+
+Declared ranges (`engines.node`, `requires-python`, the Rust toolchain)
+are unchanged. See [Supported runtimes](/guides/supported-runtimes/).
+
 ## 2026-12-26 — CI hardened: ruby-head canary, published-gem smoke, nightly readiness
 
 Every Ruby repository in the ecosystem now runs the same checks

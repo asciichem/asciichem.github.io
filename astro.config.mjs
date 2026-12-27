@@ -100,6 +100,7 @@ export default defineConfig({
             { label: "Python", slug: "implement/python" },
             { label: "Rust", slug: "implement/rust" },
             { label: "Supported Rubies", slug: "guides/supported-rubies" },
+            { label: "Supported runtimes", slug: "guides/supported-runtimes" },
           ],
         },
         {
