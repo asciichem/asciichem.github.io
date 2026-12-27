@@ -18,6 +18,14 @@ This week every AsciiChem runtime had its floors raised to the tip of
 the net, validated by a full-suite run at the raised versions, and
 released.
 
+The wave is one dependency graph, not five. The same parser (`parsanol`)
+runs in every runtime; `leptris` is the XML engine under CML and
+citations; `elkrb` is the layout backend behind the structural SVG;
+`chemicalml` is the CML writer; `mml` the MathML contract model; and
+`plurimath` the math engine. Raising one without the others would leave
+a suite resolved against mixed versions, so the floors move together,
+and each package's manifest records the result.
+
 ## What moved
 
 | | moved |
@@ -49,6 +57,13 @@ one namespace, no dual-line seam. (The plugin's dev bundle followed
 the same consolidation, which needs the current stack —
 metanorma 3.5.56, metanorma-document 0.5.41, lutaml 0.12.16.)
 
+The seam was code that asked which line was loaded: the citation layer
+admitted both major lines of `relaton-bib` and branched between
+`RelatonBib::*` (1.x) and `Relaton::Bib::*` (2.x). Requiring `relaton`
+3.1 removes the branch, the compatibility path, and the second
+dependency together — one import, one namespace, one set of typed
+models.
+
 ## A serde workaround retires
 
 When the Rust `math` feature landed it needed `plurimath-facade`
@@ -69,6 +84,10 @@ rationale comments where the Cargo.toml explains a veto point, and the
 BOM-less gemspec/Gemfile prose went away with the floor notes it
 annotated.
 
+A floor written in the manifest is checkable by the resolver; a note in
+a comment is not. That is why the floor annotations went with the
+comments: the constraint itself is the record.
+
 One ceiling is worth naming: rdkit 2026.9.3 dropped its cp310 wheels,
 and asciichem-py supports Python 3.10. The `asciichem[inchi]` extra
 therefore floors at rdkit 2026.9.2 — the last build with a Python 3.10
@@ -82,6 +101,18 @@ Python 2486 passed, 58 skipped; TypeScript 2199 passed; the Rust crate
 green with `--features math`; the plugin 22/22; the corpus's 735
 cases schema-valid; the model repo's generated types current.
 
+What "validated" means here: each floor was resolved into a fresh
+lockfile — not a development bundle that already carried the newest
+versions — and the full suite was run at exactly those versions. The
+counts above are the run that shipped. A floor that has never been
+tested at its own minimum is a guess.
+
 The releases: gem 1.2.20.6, PyPI 1.2.20.3, npm 1.2.22, crates.io
 1.2.24, and metanorma-plugin-asciichem 0.1.11. The floors are at the
 tip — and the suites prove it.
+
+Nothing about the API changed; a consumer that resolves the new
+versions needs no code change. A resolver that already holds a
+dependency pinned below a floor will refuse the upgrade rather than
+install a pair the suites never tested — which is the point of writing
+the floor down.
