@@ -216,6 +216,29 @@ project designates the Rust implementation as authoritative on its site
 while maintaining the others as first-class runtimes, and the corpus is
 what makes that distinction a matter of naming rather than of behavior.
 
+## Conformance is a level, not a claim
+
+The project states an implementation's conformance as a **level** rather
+than a description, and the levels are cumulative: L0 notation (the text
+parses and canonicalizes, with a clean rejection and acceptance defined
+by the PARG contract), L1 semantics (the parse is a string-to-model
+mapping, including the perception pass that derives implicit hydrogens
+and aromatic rings and must report the same values everywhere), L2 render
+(MathML byte-identical against the corpus goldens, canonical text, the
+wire form, and SVG against committed snapshots), L3 stereo (tetrahedral
+parity and directional bonds surviving every round trip), and L4 identity
+(InChI and InChIKey through the chemomer engine, identifier
+cross-validation, and citation-grade resolution). Every claim is gated by
+the shared corpus in that implementation's own CI, and a claim without
+the green corpus run behind it does not ship.
+
+The corpus is data and is never edited to make an implementation pass:
+the parse/reject fixtures must behave identically under the PARG
+artifact, the model is checked against the canonical wire form and
+validated against the asciichem-model v1 JSON Schemas, and the MathML
+goldens compare as exact strings. That is what makes the claim
+reproducible — anyone can run the same fixtures.
+
 ## Availability
 
 AsciiChem is developed in the open under the asciichem organization, and
@@ -229,3 +252,25 @@ artifact, the conformance corpus, and the four implementations are in
 the organization's repositories. A chemical formula written in AsciiChem
 today is plain text — committable, diffable, reviewable — and renders
 wherever its document goes.
+
+## Getting started
+
+The fastest check is one command. In Ruby:
+
+```ruby
+require "asciichem"
+
+formula = AsciiChem.parse("H_2O")
+formula.to_mathml         # => "<math>...</math>"
+formula.to_text           # => "H_2O"  (round trip)
+formula.to_structural_svg # 2D diagram
+```
+
+```bash
+asciichem convert -i "2H_2 + O_2 -> 2H_2O" -t mathml
+asciichem lint -i "H_2 + O_2 -> H_2O"
+```
+
+The [getting-started guide](/guides/getting-started/) has the same
+steps for TypeScript, Python, and Rust, and the [syntax pages](/syntax/)
+carry a worked example for every construct above.
