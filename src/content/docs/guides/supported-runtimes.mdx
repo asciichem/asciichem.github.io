@@ -1,0 +1,52 @@
+---
+title: Supported runtimes
+description: Which Node, Python and Rust versions the TypeScript, Python and Rust implementations support, what the install path is, and how the support is verified (CI legs, published-artifact smoke, nightly readiness, canary legs).
+---
+
+The TypeScript, Python and Rust implementations are verified on every
+version their declared range admits, with a canary leg
+(`continue-on-error`) where an installable alpha exists, so the next
+interpreter's breakages surface before a release. (Ruby: see
+[Supported Rubies](/guides/supported-rubies/).)
+
+| Implementation | Versions verified in CI | Install | Canary |
+|---|---|---|---|
+| TypeScript (`asciichem` on npm 1.2.23) | Node 20, 22, 24, 26 | `npm install asciichem` | — (no Node alpha in `actions/node-versions` yet) |
+| Python (`asciichem` on PyPI 1.2.20.4) | Python 3.10, 3.11, 3.12, 3.13, 3.14, 3.15 | `pip install asciichem` | `3.16-dev` |
+| Rust (`asciichem` on crates.io 1.2.25) | stable | `cargo install asciichem` | `nightly` |
+
+## Install
+
+```bash
+npm install asciichem      # TypeScript (Node)
+pip install asciichem      # Python
+cargo install asciichem    # Rust — builds from source, links the shared leptris engine
+```
+
+The TypeScript package is pure JavaScript plus the wasm `parsanol` and
+`leptris` dependencies; the Python wheel installs the `parsanol` and
+`leptris` wheels; the Rust crate builds from source and links the
+shared `libleptris` engine.
+
+## What the CI verifies
+
+- **Test matrix** — the suite on every supported version: Node 20–26;
+  Python 3.10–3.15 plus `3.16-dev`; Rust stable plus `nightly`.
+- **Published-artifact smoke** — the *released* package from npm, PyPI
+  or crates.io, installed in a clean scratch project on every supported
+  version and driven through the user path (CLI and library). A
+  dependency that admits a version and fails at load turns red the day
+  it ships — the failure class the Ruby side's published-gem smoke
+  exists for (lutaml 0.12.47, parsanol 1.8.21.3).
+- **Nightly readiness** — a scheduled fresh install of the released
+  package on the newest version lines and the canaries.
+- **Canary legs** — Python `3.16-dev` and Rust `nightly`, both
+  informational (`continue-on-error`). Node has no installable alpha in
+  `actions/node-versions` yet.
+
+## Declared ranges
+
+`engines.node >=20` (Node 20 passed its upstream end-of-life in April
+2026), `requires-python >=3.10` (3.10 passed its end-of-life in October
+2026) and the Rust toolchain are the maintainers' ranges. The Rust
+crate does not yet declare `rust-version` (MSRV).
