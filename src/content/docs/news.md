@@ -55,12 +55,14 @@ verified on 4.1.0, given its CI leg, and patched the same day:
 - **chemomer-ruby 1.1.18.4** — green on 4.1.0 (ubuntu and macOS); the
   platform gems carry the engine cdylib through FFI, so there is no
   Ruby-ABI coupling and the `4.1` leg is required.
-- **elkrb 2.0.4** — `4.1` joins the `rake` and `golden` test matrices
-  (the 4.1 + windows-latest combination is excluded — ruby-builder
-  ships no 4.1 for Windows yet); the ubuntu 4.1 leg is required and
-  green on 4.1.0 final, the macOS one stays informational until
-  lutaml's darwin 4.1 bundle loads on 4.1.0 final (lutaml#1945).
-  `ruby/setup-ruby` floats at `v1` everywhere (v1.350.0 lists 4.1.0).
+- **elkrb 2.0.4 / 2.0.5** — `4.1` joins the `rake` and `golden` test
+  matrices (the 4.1 + windows-latest combination is excluded —
+  ruby-builder ships no 4.1 for Windows yet); the ubuntu 4.1 leg is
+  required and green on 4.1.0 final, and the macOS one became required
+  in **2.0.5** (2026-12-27) after lutaml 0.12.48's darwin 4.1 bundle
+  loaded on 4.1.0 final (lutaml#1945). 2.0.5 also raises the lutaml
+  floor to `~> 0.12.48`, refreshes the benchmark evidence, and floats
+  `ruby/setup-ruby` at `v1` everywhere (v1.350.0 lists 4.1.0).
 - **metanorma-plugin-asciichem 0.1.12** — the CI matrix had stopped at
   3.4; `4.0` and `4.1` join as informational legs and both pass on
   4.1.0 final. The 3.3 leg is green again with **metanorma 3.6.16**,
