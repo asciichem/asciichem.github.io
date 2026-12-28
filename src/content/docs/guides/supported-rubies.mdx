@@ -66,7 +66,10 @@ every Ruby from 3.3 to 4.1:
 - `Ractor.main?` exists on Ruby 3.4+ only — use
   `Ractor.current == Ractor.main`.
 
-Throughput: workers produce identical results, but the native PARG parse
-still holds the GVL, so parallel parsing does not scale yet
-(parsanol/parsanol-ruby#773). See
+Throughput: parsanol 1.8.23.0 releases the GVL around the native parse
+(parsanol/parsanol-ruby#773), so worker Ractors run in parallel — a
+clean 4-core runner measured **2 Ractors 2.35× and 4 Ractors 1.86×**
+over the main Ractor (Ruby 4.1.0, parsanol 1.8.26.1, 200 parses; before
+the release the workers serialized at 0.99×). The `Ractor benchmark`
+workflow runs the same benchmark from CI. See
 [Ractor support](/reference/api/#ractors).

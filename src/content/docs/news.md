@@ -6,6 +6,20 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-28 — Ractor parsing scales: parsanol releases the GVL
+
+parsanol 1.8.23.0 shipped the GVL release around the native PARG parse
+(parsanol-ruby#773, engine parsanol-rs#1083), closing the last
+throughput limit on worker Ractors: asciichem-ruby's Ractor benchmark
+now measures **2 Ractors 2.35×, 4 Ractors 1.86×** over the main Ractor
+on a clean 4-core runner (Ruby 4.1.0, parsanol 1.8.26.1, 200 parses;
+before the release the workers serialized at 0.99×). The benchmark also
+runs from CI now — a `Ractor benchmark` workflow (`workflow_dispatch`
+or weekly) prints the table into the job summary. The same parsanol
+train also closes the ruby-head FFI gap (parsanol-ruby#775): the FFI
+tier now mirrors `_register_grammar`. See [Supported
+Rubies](/guides/supported-rubies/#ractors-on-41).
+
 ## 2026-12-27 — Runtime hardening: Node/Python/Rust coverage, published-artifact smoke, nightly readiness
 
 The non-Ruby implementations now run the same CI line the Ruby gems got
@@ -52,7 +66,8 @@ amath, latexmath and umath carry the canary leg):
 - **Ractor scaling benchmark** — `benchmarks/ractor_benchmark.rb`
   (main Ractor vs 2/4/8 workers). The workers are correct, but there is
   no throughput gain yet: the native PARG parse holds the GVL, so the
-  workers serialize (parsanol/parsanol-ruby#773).
+  workers serialize (parsanol/parsanol-ruby#773) — fixed in parsanol
+  1.8.23, see the 2026-12-28 entry.
 
 Two install-time findings from the wave are recorded on the
 [Supported Rubies](/guides/supported-rubies/) page: `gem install
