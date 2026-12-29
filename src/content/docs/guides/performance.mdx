@@ -54,10 +54,12 @@ workflow run per implementation:
 
 These are indicative numbers, not a benchmark suite: one wall-clock run
 per implementation on a shared cloud runner, with no CPU pinning and no
-statistical treatment. Differences of a few percent are noise — the
-text formatter is cheap next to the parse, so on the faster runtimes
-the round-trip reading sits within noise of the parse reading. Read the
-table as order of magnitude.
+statistical treatment. Repeat runs move by tens of percent — a second
+Rust run on the same day measured 101.0 µs per parse input against the
+77.4 µs above — and the text formatter is cheap next to the parse, so
+on the faster runtimes the round-trip reading sits within noise of the
+parse reading. Read the table as order of magnitude, not as a ranking
+to the microsecond.
 
 ## Reproduce
 
