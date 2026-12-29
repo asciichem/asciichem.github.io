@@ -1,0 +1,103 @@
+---
+title: Performance
+description: Parse and round-trip throughput of the four AsciiChem implementations over the shared ten-input workload, measured on a clean GitHub Actions runner, with the commands to reproduce each measurement.
+---
+
+All four implementations parse the same language from the one
+checksummed PARG artifact on the parsanol family (see
+[Conformance levels](/guides/conformance-levels/)), so a cross-runtime
+comparison measures each runtime and its parsanol binding, not grammar
+drift. Every repository carries a `benchmark.yml` workflow that runs
+the shared workload on a clean `ubuntu-latest` GitHub Actions runner,
+weekly and on `workflow_dispatch`, and prints the result into the job
+summary. The numbers below are from those runs.
+
+## The shared workload
+
+The ten inputs every implementation pins (`benchmarks/README.md` in
+asciichem-ruby):
+
+```
+H_2O
+Ca^2+
+SO_4^2-
+(R)-CH_3CH(OH)COOH
+2H_2 + O_2 -> 2H_2O
+N_2 + 3H_2 <=>[Fe][400C] 2NH_3
+C1-C-C-C-C-C1
+CH_3-CH_2-OH
+^14C @name("carbon-14") @cas("14104-86-4")
+A ->[heat] B ->[cool] C
+```
+
+Each suite warms up on the inputs — the correctness gate: a parse
+failure fails the run — then repeats one batch of ten inputs until a
+2 s budget (`BENCH_SECONDS`) elapses, and reports wall-clock µs per
+input and inputs per second.
+
+- **parse** — the parse alone.
+- **round-trip** — parse plus the canonical text formatter
+  (`to_text` in Ruby and Python, `toText` in TypeScript,
+  `parse_to_text` in Rust).
+
+## Measured numbers
+
+Clean `ubuntu-latest` GitHub Actions runners, 2026-12-29, one benchmark
+workflow run per implementation:
+
+| Implementation | Version | Runtime | parse | round-trip | Run |
+|---|---|---|---|---|---|
+| Rust | 1.2.26 | rustc 1.101.0, x86_64 | 77.4 µs/input (12,918/s) | 75.0 µs/input (13,340/s) | [run](https://github.com/asciichem/asciichem-rs/actions/runs/52506843445) |
+| TypeScript | 1.2.24 | Node 24.24.0, linux-x64 | 170.3 µs/input (5,874/s) | 167.1 µs/input (5,984/s) | [run](https://github.com/asciichem/asciichem-ts/actions/runs/52503599272) |
+| Python | 1.2.20.5 | CPython 3.12.16 | 223.0 µs/input (4,485/s) | 244.1 µs/input (4,097/s) | [run](https://github.com/asciichem/asciichem-py/actions/runs/52503965887) |
+| Ruby | 1.2.20.21 | Ruby 4.1.0, x86_64-linux | 515.3 µs/input (1,941/s) | 540.0 µs/input (1,852/s) | [run](https://github.com/asciichem/asciichem-ruby/actions/runs/52504582373) |
+
+These are indicative numbers, not a benchmark suite: one wall-clock run
+per implementation on a shared cloud runner, with no CPU pinning and no
+statistical treatment. Differences of a few percent are noise — the
+text formatter is cheap next to the parse, so on the faster runtimes
+the round-trip reading sits within noise of the parse reading. Read the
+table as order of magnitude.
+
+## Reproduce
+
+In a checkout of each repository:
+
+```bash
+# Ruby (asciichem-ruby)
+bundle exec ruby benchmarks/workload.rb
+
+# TypeScript (asciichem-ts)
+npm ci && npm run build && node bench/workload.mjs
+
+# Python (asciichem-py)
+pip install -e . && python benchmarks/workload.py
+
+# Rust (asciichem-rs — after the libleptris bootstrap the workflow runs)
+cargo run --release --example workload
+```
+
+Set `BENCH_SECONDS` to change the time budget per suite (default 2).
+Each repository also runs the benchmark from
+`.github/workflows/benchmark.yml` on `workflow_dispatch` and weekly,
+printing the same table into the job summary:
+[asciichem-ruby](https://github.com/asciichem/asciichem-ruby/blob/main/.github/workflows/benchmark.yml),
+[asciichem-ts](https://github.com/asciichem/asciichem-ts/blob/main/.github/workflows/benchmark.yml),
+[asciichem-py](https://github.com/asciichem/asciichem-py/blob/main/.github/workflows/benchmark.yml),
+[asciichem-rs](https://github.com/asciichem/asciichem-rs/blob/main/.github/workflows/benchmark.yml).
+
+## What the numbers mean
+
+- **One engine, four bindings.** All four runtimes parse the same PARG
+  artifact on the parsanol family — parsanol-rs in Rust, the PARG
+  artifact engine in Ruby, the parsanol wasm build in TypeScript, and
+  parsanol-python in Python — so the spread reflects the host runtime
+  and the binding, not different grammars.
+- **The parse is the cost.** The canonical text formatter adds little
+  next to the parse; the round-trip column tracks the parse column.
+- **Out of scope.** The workload measures parse and text only. It does
+  not include identifier resolution, InChI derivation, layout, or
+  SVG/MathML rendering.
+- **Ruby scales across cores.** The Ruby parse releases the GVL, so
+  worker Ractors scale past one core — see
+  [Supported Rubies](/guides/supported-rubies/#ractors-on-41).

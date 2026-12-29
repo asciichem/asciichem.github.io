@@ -6,6 +6,18 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-29 — Performance: clean-runner benchmark workflows and the cross-runtime numbers
+
+Every implementation now carries a `Benchmark` workflow
+(`workflow_dispatch` + weekly; asciichem-ruby#325, asciichem-ts#103,
+asciichem-py#109, asciichem-rs#120) that runs the ten-input shared
+workload on a clean GitHub Actions runner — parse and canonical text
+round-trip over a fixed time budget — and prints the table into the job
+summary. The first clean-runner runs (2026-12-29, `ubuntu-latest`)
+measured Rust 77 µs, TypeScript 170 µs, Python 223 µs and Ruby 515 µs
+per parse input. See [Performance](/guides/performance/) for the full
+table, the reproduce commands and the caveats.
+
 ## 2026-12-28 — Ractor parsing scales: parsanol releases the GVL
 
 parsanol 1.8.23.0 shipped the GVL release around the native PARG parse

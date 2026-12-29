@@ -101,6 +101,7 @@ export default defineConfig({
             { label: "Rust", slug: "implement/rust" },
             { label: "Supported Rubies", slug: "guides/supported-rubies" },
             { label: "Supported runtimes", slug: "guides/supported-runtimes" },
+            { label: "Performance", slug: "guides/performance" },
           ],
         },
         {
