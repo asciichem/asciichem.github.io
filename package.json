@@ -45,5 +45,11 @@
     "typescript": "^6.0.3",
     "unist-util-visit": "^5.2.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "fast-xml-parser": "^5.12.2"
   }
 }
