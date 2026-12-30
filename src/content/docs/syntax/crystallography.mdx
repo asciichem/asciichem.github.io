@@ -70,6 +70,25 @@ crystal[test](a=10,b=10,c=10){
 | `gamma` | γ angle | degrees | `90` |
 | `sg` | Space group (Hermann-Mauguin) | — | `Fm-3m` |
 
+## Canonical form
+
+The text formatter canonicalises edge spellings; all runtimes agree
+on the same rules:
+
+- The `[name]` and the `{...}` body are trimmed. An empty body drops
+  its braces: `crystal[ NaCl ](a=1){ }` renders as
+  `crystal[NaCl](a=1)`.
+- Parameter pairs are comma-separated. Each pair is trimmed and split
+  at the **first** `=`; keys are trimmed and empty keys are skipped.
+  Any further `=` stays in the value: `crystal(a=1=2)` keeps `1=2` as
+  the value of `a`.
+- A pair without `=` carries no value and is dropped from the
+  canonical text: `crystal(a)` renders as `crystal`, and
+  `crystal(a=1,b)` renders as `crystal(a=1)`. An explicitly empty
+  value (`crystal(a=)`) is kept.
+- A bare `crystal` keyword with no name, parameters, or body
+  round-trips as `crystal`.
+
 ## Fractional coordinates
 
 Atoms inside a crystal use `@f(x,y,z)` for fractional coordinates

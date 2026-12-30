@@ -83,6 +83,16 @@ A <=>[Δ] B
 (Use the second form when the condition is energy/heat, by convention
 placed below the arrow.)
 
+## Canonical form of conditions
+
+- A trailing empty below bracket is dropped: `A <=>[k][] B` renders
+  as `A <=>[k] B`, and `A -> B ->[k][] C` as `A -> B ->[k] C`.
+- A below-only condition keeps an empty above bracket so it still
+  parses as the below slot: `A ->[][k] B` round-trips as written.
+- Condition text is kept between the brackets; a whitespace-only
+  above condition collapses to a single space: `A ->[ ][] B` renders
+  as `A ->[ ] B`.
+
 ## Structured role entries
 
 A condition can name its role explicitly when the above/below

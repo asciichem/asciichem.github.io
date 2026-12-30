@@ -66,6 +66,20 @@ silent drop.
 Each entry must have a `:` separator. Malformed entries raise
 `ParseError` at parse time with the offending line number.
 
+## Canonical form
+
+- The body is trimmed, and each step value and label is trimmed. An
+  empty step value or label is kept: `mechanism{step1: }` renders the
+  empty value and `mechanism{: A -> B}` the empty label.
+- Step values are split on `|` into clauses. Trailing empty clauses
+  drop: `step1: A -> B |` and `step1: A -> B | flow: ` both render as
+  `step1: A -> B`. An interior empty clause
+  (`step1: A | | flow: B > C`), an unknown clause kind, or a malformed
+  flow arrow is a parse error.
+- Spectators are whitespace-separated; an empty spectator entry drops
+  from the canonical text: `mechanism{spectator:}` renders as
+  `mechanism`.
+
 ## CML wire (v0.11+)
 
 Emits as `<reaction>` with `<mechanism>` child:

@@ -60,6 +60,23 @@ spectrum[ms]{
 | `multiplicity` | no | `s`, `d`, `t`, `q`, `m` (NMR only) |
 | `assignment` | no | `"CH3"` (in double quotes) |
 
+## Canonical form
+
+- The spectrum type is trimmed: `spectrum[ nmr ](type=1H)` renders as
+  `spectrum[nmr](type=1H)`.
+- Parameter pairs are comma-separated, trimmed, and split at the first
+  `=`; keys are trimmed and empty keys are skipped
+  (`spectrum[nmr](=1)` renders as `spectrum[nmr]`). A pair without `=`
+  renders as `k=` (`spectrum[nmr](a)` renders as
+  `spectrum[nmr](a=)`); `k=` keeps the empty value; a later `=` stays
+  in the value (`a=1=2`).
+- An empty parameter list drops its parentheses:
+  `spectrum[nmr]( )` renders as `spectrum[nmr]`.
+- Empty peak fields are kept: `spectrum[nmr]{:}` renders a peak line
+  with an empty position and intensity, and `spectrum[nmr]{1.2:}`
+  keeps the empty intensity. A peak line without `:` is a parse
+  error (`spectrum[nmr]{1.2}`).
+
 ## CML wire (v0.10+)
 
 Emits as native `<spectrum>` with `<peakList>` of `<peak>` elements:
