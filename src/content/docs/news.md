@@ -6,6 +6,41 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-30 — Below-only reaction conditions fixed across runtimes; release integrity on every release
+
+The cross-runtime differential fuzz harness
+(`asciichem-tests/scripts/differential_fuzz.rb`, asciichem-tests#61) runs
+seeded mutations through all four released implementations and requires
+them to agree on accept/reject and on the canonical Text output. Its
+first runs found a canonical-text split for a reaction with only a
+below-arrow condition: `A <=>[][only-below] B` lost the empty above
+bracket (rendering `<=>[only-below]`, which re-parses as *above*) in
+Python and Rust, while Ruby rendered the empty bracket as a literal
+`[[]]` that does not re-parse. Fixed in asciichem-ruby 1.2.20.24
+(#334), asciichem-py 1.2.20.6 (#116) and asciichem-rs 1.2.27 (#128);
+TypeScript already emitted `<=>[][only-below]`.
+
+The same releases — gem 1.2.20.24, npm 1.2.25, PyPI 1.2.20.6,
+crates.io 1.2.27 — carry the supply-chain and release-integrity work
+shipped across the repositories this week:
+
+- **Release integrity** — every release workflow now attaches a
+  CycloneDX SBOM and an SLSA build-provenance attestation of the
+  published artifact to its GitHub Release (`gh attestation verify
+  <artifact> --repo asciichem/<repo>`), alongside the registry's own
+  provenance (npm, PyPI).
+- **Supply-chain posture** — OpenSSF Scorecard workflows, `SECURITY.md`
+  and scheduled dependency-vulnerability audits (bundler-audit, `npm
+  audit`, pip-audit, cargo audit) in the Ruby, TypeScript, Python and
+  Rust repositories.
+- **Typed Python** — the Python package ships `py.typed` (PEP 561) and
+  CI type-checks it with mypy.
+- **Fuzzing** — the cross-runtime differential fuzz workflow
+  (asciichem-tests) plus nightly mutation fuzz in Ruby and cargo-fuzz
+  targets in Rust.
+- **Platform smoke** — macOS and Windows CI smoke legs alongside the
+  Linux matrix.
+
 ## 2026-12-29 — Performance: clean-runner benchmark workflows and the cross-runtime numbers
 
 Every implementation now carries a `Benchmark` workflow
