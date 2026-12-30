@@ -23,20 +23,30 @@ tiebreaker.
 ## Divergences from mhchem
 
 Where `mhchem` (LaTeX) and AsciiChem diverge, the rationale is recorded
-in [TODO 01](https://github.com/asciichem/asciichem.github.io/blob/main/TODO.impl/01-research-standards.md).
+in [TODO 01](https://github.com/asciichem/asciichem.github.io/blob/main/TODO.impl/archived/01-research-standards.md).
 
-| Construct | mhchem            | AsciiChem    | Why                          |
-| --------- | ----------------- | ------------ | ---------------------------- |
-| Charge    | `\ce{Ca^{2+}}`    | `Ca^2+`      | Plain ASCII; braces optional |
-| Reaction  | `\ce{A -> B}`     | `A -> B`     | Same — direct lift           |
-| Adduct    | `\ce{A·B}`        | (deferred)   | Needs design; v2             |
-| Bond      | (none in mhchem)  | `-`, `=`, `#`| Lifted from chemfig          |
+| Construct | mhchem              | AsciiChem      | Why                          |
+| --------- | ------------------- | -------------- | ---------------------------- |
+| Charge    | `\ce{Ca^{2+}}`      | `Ca^2+`        | Plain ASCII; braces optional |
+| Reaction  | `\ce{A -> B}`       | `A -> B`       | Same — direct lift           |
+| Adduct    | `\ce{CuSO4 . 5H2O}` | `CuSO4 . 5H2O` | Same middle-dot connective; the literal `·` is accepted as an alias |
+| Bond      | (none in mhchem)    | `-`, `=`, `#`  | Lifted from chemfig          |
 
-## Open questions
+## Supported constructs
 
-Some chemistry typography is not yet modelled. Tracked in TODO 13:
+These constructs are part of the semantic model and round-trip; the syntax
+pages carry the full reference:
 
-- Stereochemistry (R/S, E/Z) markers
-- Wedge/hash bonds in linear notation
-- Multi-center bonds
-- Reaction cascades (chained arrows)
+- **Stereochemistry** — `(R)-`, `(S)-`, `(E)-`, `(Z)-` and the
+  `alpha`/`beta` anomer markers: [Stereochemistry](/syntax/stereochemistry/).
+- **Wedge and hash bonds** in linear notation (`>-` / `-<`), alongside the
+  single, double, triple, quadruple, dative and wavy bonds:
+  [Bonds](/syntax/bonds/).
+- **Adducts** — the middle-dot hydrate form (`CuSO4 . 5H2O`):
+  [Molecules](/syntax/molecules/).
+- **Reaction cascades** — chained arrows (`A -> B -> C`) promote to one
+  `ReactionCascade`: [Reaction cascade](/model/reaction-cascade/).
+
+## Not yet modelled
+
+- **Multi-center bonds** (e.g. three-center two-electron bonds).
