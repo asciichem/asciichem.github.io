@@ -6,6 +6,47 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2026-12-30 — Cross-runtime edge parity; OpenSSF Scorecard hardening; SLSA provenance release assets
+
+Larger differential-fuzz runs (500 mutants each, seeds 1–4) found a
+family of disagreements between the four runtimes at the edges of the
+beyond-formula keyword records and reaction conditions. All four were
+aligned on the reference semantics and pinned by shared corpus
+fixtures (asciichem-tests#63, #65):
+
+- Reaction conditions: a matched-but-empty trailing bracket is absent
+  (`A <=>[k][] B` → `A <=>[k] B`); below-only conditions keep the empty
+  above bracket.
+- Crystal/spectrum parameter strings: pairs are trimmed and split at the
+  first `=`, keys trimmed and empty keys skipped; `k=` keeps the empty
+  value, a pair without `=` has none; names/types and whitespace-only
+  bodies trim (`crystal[ NaCl ]` → `crystal[NaCl]`).
+- `calc(method/basis)` splits at the first `/` and keeps empty sides
+  (`calc(/)`, `calc(b3lyp/)`, `calc(/6-31g)`, `calc(a/b/c)`).
+- `mechanism`: trailing empty clauses drop, an empty `flow:` payload is
+  an empty flow list, empty spectators drop, an empty label is kept.
+- Bare keyword records (`crystal`, `spectrum`, `calc`, `zmatrix`,
+  `mechanism`) are the empty record everywhere (the Rust core
+  previously rejected bare `crystal`).
+
+Fixed in the reference gem (#338) and in TypeScript (#110), Python
+(#123) and Rust (#135); released as gem 1.2.20.25, npm 1.2.26, PyPI
+1.2.20.8 and crates.io 1.2.29.
+
+Supply-chain hardening across the repositories: least-privilege
+workflow token permissions (read-only at the top level, write scopes on
+the jobs that publish), SHA-pinned GitHub Actions (except
+`ruby/setup-ruby@v1`), Dependabot configurations, CodeQL SAST
+workflows, and scorecard workflows that publish on every push to main
+— Ruby #337, TypeScript #109, Python #122, Rust #134, plus Scorecard,
+CodeQL, Dependabot and `SECURITY.md` for asciichem-tests (#62),
+asciichem-model (#27), asciichem-grammar (#18) and the spec site
+(#190).
+
+Every release now also attaches its SLSA build-provenance statement as
+a `<artifact>.intoto.jsonl` release asset (Ruby #341, Python #126,
+TypeScript #113, Rust #138).
+
 ## 2026-12-30 — Cross-runtime differential fuzz green: below-only conditions and bond-node text fixed; release integrity on every release
 
 The cross-runtime differential fuzz harness
