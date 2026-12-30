@@ -53,6 +53,17 @@ calc(hf/sto-3g){
 Each property line must have a `:` separator. Malformed entries
 raise `ParseError` at parse time.
 
+## Canonical form
+
+- The `method/basis` header splits at the **first** `/`; the remainder
+  stays the basis (`calc(a/b/c)` keeps `b/c`). Empty sides are kept:
+  `calc(/)`, `calc(b3lyp/)`, and `calc(/6-31g)` round-trip as written.
+- Header and property-line whitespace is trimmed: `calc( / )` renders
+  as `calc(/)`, and `calc(b3lyp){ : -234.5 }` renders with a two-space
+  indented property line.
+- An empty property title is kept: `calc(b3lyp){: -234.5}` renders the
+  property line as `  : -234.5`.
+
 ## CML wire (v0.11+)
 
 Emits as `<molecule>` with `<propertyList>` of `<property>` children:
