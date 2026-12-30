@@ -6,7 +6,7 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
-## 2026-12-30 — Below-only reaction conditions fixed across runtimes; release integrity on every release
+## 2026-12-30 — Cross-runtime differential fuzz green: below-only conditions and bond-node text fixed; release integrity on every release
 
 The cross-runtime differential fuzz harness
 (`asciichem-tests/scripts/differential_fuzz.rb`, asciichem-tests#61) runs
@@ -20,9 +20,18 @@ Python and Rust, while Ruby rendered the empty bracket as a literal
 (#334), asciichem-py 1.2.20.6 (#116) and asciichem-rs 1.2.27 (#128);
 TypeScript already emitted `<=>[][only-below]`.
 
-The same releases — gem 1.2.20.24, npm 1.2.25, PyPI 1.2.20.6,
-crates.io 1.2.27 — carry the supply-chain and release-integrity work
-shipped across the repositories this week:
+A second split: Python and Rust dropped `Bond` nodes that did not sit
+immediately before an atom in the same node list. `A - C` (the spaced
+bond parses as separate molecules holding a lone bond) rendered as
+`A  C`, `A -` as `A `, and `A(-C)B` as `A(C)B`; Ruby and TypeScript
+render every bond node in place. Fixed in asciichem-py 1.2.20.7 (#119)
+and asciichem-rs 1.2.28 (#131). With both fixes the differential fuzz
+run on the seed that first failed (12345, 200 mutants) passes: 54
+accepted, 146 rejected, 0 disagreements.
+
+The releases — gem 1.2.20.24, npm 1.2.25, PyPI 1.2.20.7, crates.io
+1.2.28 — carry the supply-chain and release-integrity work shipped
+across the repositories this week:
 
 - **Release integrity** — every release workflow now attaches a
   CycloneDX SBOM and an SLSA build-provenance attestation of the
