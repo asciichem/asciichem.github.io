@@ -51,6 +51,20 @@ verbatim — round-trip is exact.
 - Reusing it keeps AsciiChem focused on chemistry; math is a solved
   problem with a good library.
 
+## Validation
+
+Parse-time AsciiMath validation is applied by the Ruby reference
+implementation: a backtick run is parsed through Plurimath's AsciiMath
+grammar at parse time, and an invalid expression raises a clean
+`ParseError` rather than leaking the math engine's internal exception.
+
+The TypeScript, Python and Rust implementations keep the backtick
+source opaque at parse time and accept any backtick run verbatim;
+their Plurimath engine is an optional render extra and reports the
+invalid expression only when rendering. This is a documented
+cross-runtime deviation: the differential fuzz harness reports that
+exact shape as a `DOCUMENTED DEVIATION` instead of a failure.
+
 ## Limitations
 
 - Backticks cannot be nested in v1. Use Plurimath's native syntax for
