@@ -17,3 +17,9 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+    ignore:
+      # @astrojs/check (latest 0.9.12) declares peerDependencies
+      # typescript ^5.0.0 || ^6.0.0; `astro check` fails to load under
+      # TypeScript 7. Lift this ignore when @astrojs/check supports TS 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
