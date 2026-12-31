@@ -19,18 +19,26 @@ same canonical output, and canonical inputs round-trip exactly.
 | Oxidation state  | Parens around Roman: `Fe^(III)` |
 | Group            | Brackets preserved      |
 | Reaction arrow   | `->`, `<-`, `<=>`, `<->` |
+| Polymer params   | Canonical order `n, head, tail, dispersity, tacticity, type, ratio`; authored keys only |
+| Peptide / nucleic direction | Always emitted: `peptide(direction=N->C){...}`, `nucleic(direction=5->3){...}` |
 
 ## What gets normalised
 
 | Input       | Output      | Reason                |
 | ----------- | ----------- | --------------------- |
 | `Ca^+2`     | `Ca^2+`     | IUPAC number-then-sign |
+| `polymer[PEG](tail=OH,n=45){CH_2-CH_2-O}` | `polymer[PEG](n=45,tail=OH){CH_2-CH_2-O}` | Canonical parameter order |
+| `polymer[PE](n=10){ CH_2-CH_2 }` | `polymer[PE](n=10){CH_2-CH_2}` | Body whitespace normalised |
+| `nucleic{A-G-C-T}` | `nucleic(direction=5->3){A-G-C-T}` | `direction` always emitted |
 
 ## What stays untouched
 
 Everything else. The formatter does **not** reorder atoms, choose
 canonical bracket kinds, or rewrite your input chemistry. It only
-normalises the spellings of individual markers.
+normalises the spellings of individual markers (and, for polymers,
+peptides, and nucleic acids, the parameter order and the always-emitted
+`direction` — sequence order stays as authored; see
+[Polymers and biologics](/guides/polymers-and-biologics/#canonical-text)).
 
 ## The conformance suite
 

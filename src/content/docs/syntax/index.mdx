@@ -148,6 +148,20 @@ A <=>[Fe][T] B -> C
 Multi-step chains promote to a single `ReactionCascade`.
 [Cascade reference →](/model/reaction-cascade/)
 
+## Polymers and biologics
+
+```asciichem
+polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}
+polymer[PEG](n=45,head=CH_3,tail=OH){CH_2-CH_2-O}
+polymer[PS-b-PMMA](n=2){block[PS](n=100){CH_2-CH_2} . block[PMMA](n=200){CH_2-CH_3}}
+peptide[d-Ala-d-Ala](direction=N->C,N=H,C=OH){D-Ala-D-Ala}
+nucleic[siRNA](direction=5->3){A-U-G-C(m6A)-A}
+```
+
+Repeat-unit polymers (including `block[...]` copolymers), peptide
+sequences, and DNA/RNA sequences, each with its own keyword and optional
+`[name](params)`. [Polymers and biologics guide →](/guides/polymers-and-biologics/)
+
 ## Electron configurations
 
 ```asciichem
@@ -195,5 +209,10 @@ A radioactive glucose combustion with embedded thermodynamics.
   <Card title="IUPAC mapping" icon="open-book">
     Every construct's spelling traced to its IUPAC source. See
     [IUPAC mapping](/reference/iupac-mapping/).
+  </Card>
+  <Card title="Polymers and biologics" icon="seti:default">
+    Repeat-unit polymers, block copolymers, peptides, and nucleic
+    acids — syntax, renderers, linter, and HELM. See
+    [Polymers and biologics](/guides/polymers-and-biologics/).
   </Card>
 </CardGrid>

@@ -604,7 +604,7 @@ attributes and elements — schema validity is preserved.
 |---------|-------|-----------------|
 | `aci:` attributes on `<atom>` | Per-atom | Oxidation state, lone pairs, radical electrons, ring closures |
 | `<aci:group>` inside `<molecule>` | Per-molecule | Group structure (which atoms were parenthesised, multiplicity, bracket kind) |
-| `<aci:*>` top-level elements | Document-level | Electron config, embedded math, quoted text (position preserved) |
+| `<aci:*>` top-level elements | Document-level | Electron config, embedded math, quoted text, polymers, peptides, nucleic acids (position preserved) |
 
 Adding a new extension field is one entry in the appropriate frozen
 registry (`Extensions::FIELDS`, `Extensions::TOP_LEVEL_HANDLERS`, or
@@ -629,6 +629,9 @@ model to CML elements:
 | `Ca(OH)_2` | `Model::Molecule` + ext | `<molecule>` + `<aci:group>` | Extension element |
 | `1s^2 2s^2` | (top-level ext) | `<aci:electronConfiguration>` | Extension top-level |
 | `` `K_c` `` | (top-level ext) | `<aci:embeddedMath>` | Extension top-level |
+| `polymer[PE](n=1000){CH_2-CH_2}` | `Model::Polymer` + ext | `<aci:polymer>` | Extension top-level (text carrier) |
+| `peptide(direction=N->C){Ala-Gly}` | `Model::Peptide` + ext | `<aci:peptide>` | Extension top-level (text carrier) |
+| `nucleic[DNA](direction=5->3){A-G-C-T}` | `Model::NucleicAcid` + ext | `<aci:nucleic-acid>` | Extension top-level (text carrier) |
 
 ## CML bond order codes
 
@@ -923,6 +926,41 @@ with `position` preserving its place in the formula's node list:
 <aci:embeddedMath position="0">K_c = [P]/[R]</aci:embeddedMath>
 ```
 
+### Polymers, peptides, and nucleic acids (aci: extension)
+
+CML has a native `<polymer>` element, but the chemicalml gem carries
+no polymer wire classes (nor peptide or nucleic-acid classes). All
+three constructs therefore ride the `aci:` top-level text channel —
+`<aci:polymer>`, `<aci:peptide>`, `<aci:nucleic-acid>` — with the
+canonical AsciiChem text as the element content and `position`
+preserving node order:
+
+```asciichem
+polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}
+```
+
+```xml
+<cml xmlns="http://www.xml-cml.org/schema"
+     xmlns:aci="https://asciichem.org/cml-ext">
+  <aci:polymer position="0">polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}</aci:polymer>
+</cml>
+```
+
+```xml
+<cml xmlns="http://www.xml-cml.org/schema"
+     xmlns:aci="https://asciichem.org/cml-ext">
+  <aci:peptide position="0">peptide[d-Ala-d-Ala](direction=N-&gt;C,N=H,C=OH){D-Ala-D-Ala}</aci:peptide>
+  <aci:nucleic-acid position="1">nucleic[siRNA](direction=5-&gt;3){A-U-G-C(m6A)-A}</aci:nucleic-acid>
+</cml>
+```
+
+The content is re-parsed on read, so the round trip is lossless
+(`AsciiChem::Cml.parse(formula.to_cml).to_text == formula.to_text`);
+`>` in `direction=N->C` / `5->3` is XML-escaped. The native
+`<polymer>` mapping remains a gap on the chemicalml gem side. See
+[Polymers and biologics](/guides/polymers-and-biologics/) for syntax,
+renderers, and the identity posture.
+
 ### Ring closures (aci: extension)
 
 ```asciichem
@@ -1046,10 +1084,15 @@ AsciiChem text syntax yet:
 
 ### Still open
 
-- **Spectroscopy, crystallography, polymer notation.** CML has
-  extensive support (`<spectrum>`, `<peakList>`, `<crystal>`,
-  `<lattice>`, `<symmetry>`); AsciiChem doesn't have syntax for
-  these.
+- **Native polymer wire.** CML has a native `<polymer>` element, but
+  the chemicalml gem has no polymer wire classes, so `polymer`,
+  `peptide`, and `nucleic-acid` nodes ride the `aci:` top-level text
+  channel (`<aci:polymer>`, `<aci:peptide>`, `<aci:nucleic-acid>`); the
+  native `<polymer>` mapping waits on the gem.
+- **Spectroscopy and crystallography.** CML has extensive support
+  (`<spectrum>`, `<peakList>`, `<crystal>`, `<lattice>`, `<symmetry>`);
+  AsciiChem's `spectrum` and `crystal` nodes ride the `aci:` top-level
+  text channel rather than the native CML wire elements.
 - **Full CML pass-through.** Unknown CML elements (not recognized
   by the adapter) are currently dropped. A future "opaque" pass-
   through mode would preserve them as raw XML nodes.

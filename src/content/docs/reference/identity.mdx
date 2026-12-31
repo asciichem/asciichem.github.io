@@ -116,6 +116,35 @@ its own thin package over the same C ABI:
 
 Identity derivation needs **exactly one molecule**; formulas with
 several (or reactions) are rejected with a count in the message.
+Formulas containing a polymer, peptide, or nucleic-acid node are
+rejected earlier, with `not InChI-able: <kind>` (see below).
+
+## Polymers and biologics
+
+Polymers, peptides, and nucleic acids have no InChI form — InChI has no
+layer for an unspecified degree of polymerization or block copolymers.
+Derivation rejects them by name, before any engine is selected, so the
+rejection stands even with no engine configured:
+
+```sh
+asciichem identity -i 'polymer[PE](n=1000){CH_2-CH_2}'
+# Identity error: not InChI-able: polymer        (exit 5)
+
+asciichem identity -i 'peptide(direction=N->C){Ala-Gly}'
+# Identity error: not InChI-able: peptide        (exit 5)
+
+asciichem identity -i 'nucleic[DNA](direction=5->3){A-G-C-T}'
+# Identity error: not InChI-able: nucleic-acid   (exit 5)
+```
+
+In Ruby, `AsciiChem::Inchi.identity_for(node)` raises
+`AsciiChem::Error` with the same `not InChI-able: <kind>` message for a
+`Model::Polymer`, `Model::Peptide`, or `Model::NucleicAcid` node. No
+InChI is forged: a sequence-level identity (a monomer sequence digest,
+or HELM where applicable) is deferred rather than fabricated, and
+fixed-`n` polymer expansion to a discrete molecule is not implemented.
+See
+[Polymers and biologics](/guides/polymers-and-biologics/#identity-and-inchi-posture).
 
 ## Reactions: RInChI
 

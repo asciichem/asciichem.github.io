@@ -198,6 +198,34 @@ Two or more `orbital^occupancy` pairs:
 
 Ground state of zinc.
 
+## Polymers and biologics
+
+| Construct | Syntax | Example | Notes |
+|-----------|--------|---------|-------|
+| Polymer repeat unit | `polymer[Name](params){repeat-unit}` | `polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}` | Params: `n`, `head`, `tail`, `dispersity`, `tacticity`, `type`, `ratio`; `n` is a positive integer or `unknown` |
+| Block copolymer | `block[Name](n=Count){repeat-unit}` blocks joined by ` . ` | `polymer[PS-b-PMMA](n=2){block[PS](n=100){CH_2-CH_2} . block[PMMA](n=200){CH_2-CH_3}}` | Blocks split at brace depth 0; block param `n` only |
+| Peptide | `peptide[Name](direction=N->C,N=cap,C=cap){residues}` | `peptide[d-Ala-d-Ala](direction=N->C,N=H,C=OH){D-Ala-D-Ala}` | Three-letter IUPAC codes; prefixes `D-` `L-` `Ac-` `Boc-` `Fmoc-`, suffixes `-NH2` `-OH` |
+| Nucleic acid | `nucleic[Name](direction=5->3,N=cap,C=cap){bases}` | `nucleic[siRNA](direction=5->3){A-U-G-C(m6A)-A}` | DNA `A C G T`, RNA `A C G U`; `C(m6A)` base modifications |
+
+```asciichem
+polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}
+polymer[PEG](n=45,head=CH_3,tail=OH){CH_2-CH_2-O}
+polymer[PE](n=unknown){CH_2-CH_2}
+peptide[glucagon](direction=N->C,N=H,C=OH){D-Ala-Gly-NH2}
+peptide(direction=N->C){Ac-Ala-Gly-Ala-NH2}
+peptide(direction=C->N){Ala-Gly}
+nucleic[DNA](direction=5->3){A-G-C-T}
+nucleic[RNA](direction=5->3,N=OH,C=OH){A-U-G-C}
+nucleic[siRNA](direction=5->3){A-U-G-C(m6A)-A}
+```
+
+Peptide residues read N→C and bases 5'→3'; a `C->N` or `3->5` spelling is
+typeset reversed (`Gly-Ala`, `G-U-A`). Canonical text always emits the
+`direction` parameter. Full syntax, block copolymers, renderers, the
+`polymer_count`/`biologic_sequence` linter checks, the `not InChI-able`
+identity posture, and HELM (`--from helm`, `-t helm`) are on
+[Polymers and biologics](/guides/polymers-and-biologics/).
+
 ## Embedded mathematics
 
 Backtick-delimited runs are parsed by Plurimath:
@@ -251,7 +279,9 @@ A radioactive glucose combustion with embedded thermodynamics.
 | Construct | Input | Output | Rule |
 |-----------|-------|--------|------|
 | Charge | `Ca^+2` | `Ca^2+` | IUPAC number-then-sign |
-| Everything else | — | unchanged | The formatter only normalises marker spellings |
+| Polymer params | `polymer[PEG](tail=OH,n=45){CH_2-CH_2-O}` | `polymer[PEG](n=45,tail=OH){CH_2-CH_2-O}` | Canonical order `n, head, tail, dispersity, tacticity, type, ratio`; authored keys only |
+| Peptide/nucleic direction | `nucleic{A-G-C-T}` | `nucleic(direction=5->3){A-G-C-T}` | `direction` always emitted; params order `direction, N, C` |
+| Other constructs | — | unchanged | The formatter only normalises marker spellings |
 
 ## Quick lookup by use case
 
@@ -285,5 +315,14 @@ A radioactive glucose combustion with embedded thermodynamics.
   </Card>
   <Card title="Writing a cell" icon="pencil">
     Salt bridge `||`: `Zn(s) | Zn^2+(aq) || Cu^2+(aq) | Cu(s)`
+  </Card>
+  <Card title="Writing a polymer" icon="pencil">
+    Repeat unit: `polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}`
+  </Card>
+  <Card title="Writing a peptide" icon="pencil">
+    N→C residues: `peptide(direction=N->C){Ac-Ala-Gly-Ala-NH2}`
+  </Card>
+  <Card title="Writing a nucleic acid" icon="pencil">
+    DNA/RNA bases: `nucleic[siRNA](direction=5->3){A-U-G-C(m6A)-A}`
   </Card>
 </CardGrid>

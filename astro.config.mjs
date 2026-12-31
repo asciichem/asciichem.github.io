@@ -153,6 +153,7 @@ export default defineConfig({
           items: [
             { label: "Quantitative tools", slug: "guides/quantitative-tools" },
             { label: "Structures and resolution", slug: "guides/structures-and-resolution" },
+            { label: "Polymers and biologics", slug: "guides/polymers-and-biologics" },
             { label: "Perception", slug: "guides/perception" },
             { label: "Canonical form", slug: "guides/canonical-form" },
             { label: "Depiction backends", slug: "guides/depiction-backends" },

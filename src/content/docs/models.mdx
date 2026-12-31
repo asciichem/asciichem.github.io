@@ -17,7 +17,7 @@ versioned schemas. One dataset, many implementations, no drift.
 
 | Layer | What it provides |
 |---|---|
-| `schemas/v1/*.yaml` | 21 JSON Schemas (draft 2020-12) — one per node type: formula, atom, molecule, group, bond, reaction, reaction-cascade, electron-configuration, electron, cell, embedded-math, text, name, identifier, mechanism, spectrum, crystal, zmatrix, calculation, provenance, substance-record |
+| `schemas/v1/*.yaml` | 25 JSON Schemas (draft 2020-12) — one per node type: formula, atom, molecule, group, bond, reaction, reaction-cascade, electron-configuration, electron, cell, embedded-math, text, name, identifier, adduct, mechanism, spectrum, crystal, zmatrix, calculation, polymer, peptide, nucleic-acid, provenance, substance-record |
 | `models/asciichem/*.lutaml` | The source of truth: lutaml model definitions the schemas are maintained against |
 | `lib/asciichem_model/validators.rb` | Ruby validators (memoized schema loading; `if/then` type discriminators — no exponential `anyOf` dispatch) |
 | `schemas/v1/types/*.ts` | Generated TypeScript types, so TS consumers get the contract as types, not strings |
@@ -54,8 +54,11 @@ their corpus round-trip levels land.
 Recent wire additions ride the same v1 schemas: `electron` (`charge`,
 optional `coefficient`) and `cell` (`left`/`right` molecule arrays)
 nodes from grammar v0.12.0; `atomMap` on atoms and
-`sourceAtomMap`/`targetAtomMap` on mechanism flows; and the identifier
-conventions `chebi`, `chembl`, and `wikidata-qid`.
+`sourceAtomMap`/`targetAtomMap` on mechanism flows; the grammar v0.14.0
+biologic nodes `polymer`, `peptide`, and `nucleic-acid`
+(asciichem-model#34 — see
+[Polymers and biologics](/guides/polymers-and-biologics/#model-and-wire-form));
+and the identifier conventions `chebi`, `chembl`, and `wikidata-qid`.
 
 ## How each implementation consumes it
 

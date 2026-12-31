@@ -19,6 +19,7 @@ AsciiChem.parse_smarts("CC(=O)O")                   # SMILES-compatible SMARTS s
 AsciiChem.parse_molfile(molfile_text)                # V2000, coordinates preserved
 AsciiChem.parse_sdf(sdf_text)                        # multi-record → [Formula, ...]
 AsciiChem.parse_xyz(xyz_text)                        # → [Formula, ...] (x2/y2/z2)
+AsciiChem.parse_helm(helm_text)                      # supported HELM subset → Peptide / NucleicAcid
 AsciiChem::Cml.parse(cml_xml)                        # CML in, AsciiChem out
 ```
 
@@ -47,7 +48,12 @@ The structure-interchange writers are module functions:
 AsciiChem.write_reaction_smiles(reaction)   # reaction SMILES
 AsciiChem.write_sdf(records)                # SDF records ($$$$-terminated)
 AsciiChem.write_xyz(records, comment: nil)  # canonical XYZ records
+AsciiChem::Helm.write(formula)              # canonical HELM (one peptide/nucleic-acid node)
 ```
+
+HELM ingest/egress, and the `polymer` / `peptide` / `nucleic` model
+classes, are documented on
+[Polymers and biologics](/guides/polymers-and-biologics/).
 
 ## Molecule convenience methods (v0.12+)
 
