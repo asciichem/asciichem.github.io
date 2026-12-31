@@ -67,7 +67,8 @@ Two behaviours worth knowing:
 | Resolver | `resolver` | identifiers → substance records with provenance |
 | Citation | `citation::to_xml` | dataset-type Relaton bibitems |
 | CML | `cml::to_cml` / `cml::parse_cml` | the aci: extension channels, three-way round-trip |
-| CLI | `cargo build` → the `asciichem` binary | the eleven commands, same surface as the Ruby CLI |
+| CLI | `cargo build` → the `asciichem` binary | the fourteen commands, same surface as the Ruby CLI |
+| Quantitative | `quantities::balance` / `mass` / `oxidation` | equation balancer, molar/exact mass, oxidation states |
 
 ### Identity is in-process
 
@@ -106,9 +107,10 @@ TypeScript and Python ports will use leptris-ts and leptris-py.
 
 ### The CLI
 
-The `asciichem` binary ships the eleven commands the Ruby CLI ships —
-`convert`, `lint`, `validate`, `resolve`, `cite`, `identity`,
-`roundtrip`, `parse-cml`, `version`, `help`, `tree` — with the same
+The `asciichem` binary ships the fourteen commands the Ruby CLI ships —
+`convert`, `lint`, `validate`, `resolve`, `cite`, `identity`, `balance`,
+`mass`, `oxidation`, `roundtrip`, `parse-cml`, `version`, `help`, `tree`
+— with the same
 exit codes (asciichem-rs#25). See the [CLI reference](/reference/cli/).
 
 ## Conformance claim

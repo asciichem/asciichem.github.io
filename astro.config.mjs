@@ -151,6 +151,7 @@ export default defineConfig({
         {
           label: "Guides",
           items: [
+            { label: "Quantitative tools", slug: "guides/quantitative-tools" },
             { label: "Structures and resolution", slug: "guides/structures-and-resolution" },
             { label: "Perception", slug: "guides/perception" },
             { label: "Canonical form", slug: "guides/canonical-form" },

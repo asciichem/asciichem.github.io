@@ -7,7 +7,8 @@ import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
 
 
 The `asciichem` CLI provides conversion, linting, identity, resolution,
-citation, and round-trip verification. The same eleven-command surface
+citation, quantitative tools, and round-trip verification. The same
+fourteen-command surface
 ships twice: with the Ruby gem (`gem install asciichem`) and as the
 Rust crate's `asciichem` binary ([asciichem-rs](/implement/rust/) —
 crates.io publication pending; build from source today). The exit
@@ -102,6 +103,54 @@ Options match `resolve` (`--cas/--name/--cid/--inchikey/--smiles`,
 field-by-field shape is on
 [Citing substances](/guides/citing-substances/).
 
+## balance
+
+Balance a reaction: solve the smallest positive integer stoichiometric
+coefficients over element and charge conservation (exact rational Gaussian
+elimination). See [Quantitative tools](/guides/quantitative-tools/) for the
+rules and examples.
+
+```sh
+asciichem balance -i "C_3H_8 + O_2 -> CO_2 + H_2O"
+# C_3H_8 + 5O_2 -> 3CO_2 + 4H_2O
+asciichem balance -i "H_2 + O_2 -> H_2O" --json
+```
+
+`--json` emits `{balanced, reactants: [{formula, coefficient}], products}`.
+Impossible reactions, underdetermined systems and non-reactions print
+`Quantities error: …` and exit 1.
+
+## mass
+
+Molar mass (standard atomic weights) and exact mass (monoisotopic,
+isotope-aware), with the Hill-order element composition:
+
+```sh
+asciichem mass -i "H_2O"
+# H_2O: 18.015 g/mol (exact 18.0106)
+asciichem mass -i "^14CH_4" --json
+```
+
+`--json` emits `{formula, molar_mass, exact_mass, composition: [{element,
+count, mass_fraction}]}`. Elements without mass data yield null masses.
+
+## oxidation
+
+Assign oxidation states from standard rules and charge conservation:
+
+```sh
+asciichem oxidation -i "H_2SO_4"
+# H_2SO_4: H +1, O -2, S +6
+asciichem oxidation -i "H_2SO_4" --json
+```
+
+`--json` emits `{formula, atoms: [{index, element, oxidation_state}],
+by_element: [{element, oxidation_state}]}`. Fractional or ambiguous
+assignments (`S_4O_6^2-`, `SOCl_2`) print `Quantities error: …` and exit 1.
+
+The three quantity commands share `-i, --input`, `-f, --file`, and
+`--json`.
+
 ## validate
 
 Offline validation of identifier annotations in a formula:
@@ -192,7 +241,7 @@ asciichem --version   # or -v
 | Code | Meaning |
 |---|---|
 | 0 | Success (also: `lint` clean, `validate` with no invalid identifiers) |
-| 1 | Parse error; `lint` found errors; `roundtrip` mismatched; `validate` found an invalid identifier |
+| 1 | Parse error; quantities error (`balance`/`mass`/`oxidation`); `lint` found errors; `roundtrip` mismatched; `validate` found an invalid identifier |
 | 2 | Unknown output format (`convert -t`) |
 | 3 | Resolve error (unknown source, no answer) |
 | 4 | Cite error |
