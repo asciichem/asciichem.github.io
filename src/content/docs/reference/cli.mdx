@@ -39,8 +39,8 @@ echo "H_2O" | asciichem convert -i - -t latex
 |---|---|
 | `-i, --input` | Source text (or `-` for stdin) |
 | `-f, --file` | Read source from a file |
-| `-t, --format` | Output format: `mathml` (default), `text`, `html`, `latex`, `svg`, `structural-svg`, `model-json`, `cml`, `smiles`, `molfile` |
-| `--from` | Input grammar: `asciichem` (default), `smiles`, `molfile` |
+| `-t, --format` | Output format: `mathml` (default), `text`, `html`, `latex`, `svg`, `structural-svg`, `model-json`, `cml`, `smiles`, `molfile`, `cif` |
+| `--from` | Input grammar: `asciichem` (default), `smiles`, `molfile`, `cif` |
 
 Parsing runs on the one engine everywhere: parsanol over the
 checksummed PARG artifact of the grammar. The engine-selection
@@ -63,7 +63,9 @@ asciichem convert -i "CC(=O)OC1=CC=CC=C1C(=O)O" --from smiles -t smiles   # cano
 
 Every grammar funnels into the one semantic model, so every output
 format works regardless of input language. Molfile input may be a
-file path (multiline text via `-f`).
+file path (multiline text via `-f`). `--from cif` imports CIF crystal
+data and `-t cif` exports crystals as CIF — see
+[Interchange (CIF)](/syntax/crystallography/#interchange-cif).
 
 ## resolve
 
