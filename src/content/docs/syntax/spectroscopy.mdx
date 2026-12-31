@@ -77,6 +77,69 @@ spectrum[ms]{
   keeps the empty intensity. A peak line without `:` is a parse
   error (`spectrum[nmr]{1.2}`).
 
+## Interchange (JCAMP-DX)
+
+JCAMP-DX (IUPAC spectral data exchange) files import into the spectrum
+model with `--from jcamp` (alias `--from jdx`):
+
+```sh
+asciichem convert -f ethanol.jdx --from jcamp -t text
+# spectrum[ir](title=Ethanol IR,xunits=1/CM,yunits=TRANSMITTANCE){
+#   400: 10
+#   1000: 55.5
+#   4000: 100
+# }
+```
+
+- **LDRs** — `##TITLE=` becomes the `title` param; `##DATA TYPE=` maps to
+  the spectrum type (`INFRARED SPECTRUM` → `ir`, `NMR SPECTRUM` → `nmr`,
+  `MASS SPECTRUM` → `ms`, `RAMAN SPECTRUM` → `raman`, `UV/VIS SPECTRUM` →
+  `uv-vis`, `FLUORESCENCE SPECTRUM` → `fluorescence`); `##XUNITS=` and
+  `##YUNITS=` become the `xunits`/`yunits` params; `##FIRSTX=`,
+  `##LASTX=`, `##NPOINTS=`, `##XFACTOR=`, `##YFACTOR=` and `##FIRSTY=`
+  drive scaling and the X++ step.
+- **Comments and metadata** — `$$` comments (whole-line or trailing) are
+  stripped; `##$…` vendor comment records and known metadata records
+  (`DATA CLASS`, `ORIGIN`, `OWNER`, `DATE`, `TIME`, `RESOLUTION`,
+  `MOLFORM`, `TEMPERATURE`, `PRESSURE`, `CONCENTRATION`,
+  `SAMPLING PROCEDURE`, `PATH LENGTH`, `BLOCKS`, `MAXY`, `MINY`,
+  `DELTAX`, `CAS REGISTRY NO`) are accepted and skipped. Files must end
+  with `##END=`.
+- **Data forms** — `##PEAK TABLE=(XY..XY)`, `##XYPOINTS=(XY..XY)` and
+  `##XYDATA=(XY..XY)` carry inline X,Y pairs; `##XYDATA=(X++(Y..Y))`
+  carries AFFN rows where each line starts with its X value followed by Y
+  values at the `FIRSTX`/`LASTX` step (`NPOINTS` must match the total).
+  Values are scaled by `XFACTOR`/`YFACTOR`. Packed encodings (`DIF`,
+  `DUP`, `AFSQ`) are unsupported and reject.
+- **Errors are positioned** — malformed records, unsupported records or
+  data types/forms, invalid numbers, odd pair counts, missing
+  `DATA TYPE`/data/`NPOINTS`/`FIRSTX`/`LASTX`/`END`, `NPOINTS` mismatches
+  and duplicate data records fail with a `ParseError` naming the line.
+
+## Stick-plot SVG
+
+The SVG formatter dispatches on node type: a `spectrum[...]` renders as a
+480×320 stick plot instead of text (`asciichem convert -i
+'<spectrum[...]>' -t svg`, or `to_svg` / `render_svg`).
+
+- X and Y axes with ticks and unit labels — `position` / `intensity`, with
+  the spectrum's `xunits`/`yunits` in parentheses when present.
+- One stick per peak, at its position and proportional to its intensity.
+  Percent intensities (`100%`) are read numerically; a peak whose
+  intensity is absent or non-numeric (e.g. `broad`, `3H`) draws at the
+  default intensity 1 — full height when no numeric intensities exist.
+- A title label from the type and `title` param (e.g.
+  `spectrum[ir] — Water`), and accessible `<title>`, `<desc>` and
+  `aria-label` with XML escaping.
+- Deterministic formatting: coordinates rounded to 1 decimal, tick labels
+  to 6 decimals, integral numbers without `.0`; the same input yields
+  byte-identical SVG in every runtime (pinned by the `spectrum-svg` corpus
+  goldens).
+
+Runtime entry points: `AsciiChem.parse_jcamp` / `AsciiChem::Jcamp.parse`
+(Ruby), `parseJcamp` (TypeScript), `asciichem.parse_jcamp` (Python),
+`asciichem::jcamp::parse_jcamp` (Rust).
+
 ## CML wire (v0.10+)
 
 Emits as native `<spectrum>` with `<peakList>` of `<peak>` elements:
