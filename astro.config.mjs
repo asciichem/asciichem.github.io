@@ -161,6 +161,12 @@ export default defineConfig({
           ],
         },
         {
+          label: "Interop",
+          items: [
+            { label: "mhchem import", slug: "guides/interop/mhchem-import" },
+          ],
+        },
+        {
           label: "Reference",
           items: [
             { label: "Cheat sheet", slug: "reference/cheatsheet" },

@@ -40,7 +40,7 @@ echo "H_2O" | asciichem convert -i - -t latex
 | `-i, --input` | Source text (or `-` for stdin) |
 | `-f, --file` | Read source from a file |
 | `-t, --format` | Output format: `mathml` (default), `text`, `html`, `latex`, `svg`, `structural-svg`, `model-json`, `cml`, `smiles`, `molfile`, `cif` |
-| `--from` | Input grammar: `asciichem` (default), `smiles`, `molfile`, `cif`, `jcamp` (alias `jdx`) |
+| `--from` | Input grammar: `asciichem` (default), `smiles`, `molfile`, `cif`, `jcamp` (alias `jdx`), `mhchem` |
 
 Parsing runs on the one engine everywhere: parsanol over the
 checksummed PARG artifact of the grammar. The engine-selection
@@ -69,7 +69,9 @@ data and `-t cif` exports crystals as CIF — see
 jcamp` (alias `jdx`) imports JCAMP-DX spectra, and `-t svg` on a
 spectrum emits its stick plot — see
 [Interchange (JCAMP-DX)](/syntax/spectroscopy/#interchange-jcamp-dx) and
-[Stick-plot SVG](/syntax/spectroscopy/#stick-plot-svg).
+[Stick-plot SVG](/syntax/spectroscopy/#stick-plot-svg). `--from mhchem`
+imports LaTeX mhchem `\ce{...}` / `\pu{...}` — see
+[mhchem import](/guides/interop/mhchem-import/).
 
 ## resolve
 
