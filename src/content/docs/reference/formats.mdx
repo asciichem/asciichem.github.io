@@ -1,6 +1,6 @@
 ---
 title: Output formats
-description: MathML, Text, HTML, LaTeX, SVG, StructuralSvg, CML, wire JSON, SMILES, and molfile.
+description: MathML, OMML, JATS, Text, HTML, LaTeX, SVG, StructuralSvg, CML, wire JSON, SMILES, and molfile.
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
@@ -11,6 +11,17 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
     Presentation MathML via Nokogiri. The headline semantic fix:
     prefix isotopes bind to the atom (`^14C` → `<msup><mi>C</mi>
     <mn>14</mn></msup>`), not to a phantom empty element.
+  </Card>
+  <Card title="OMML" icon="seti:math">
+    Office Math Markup Language for embedded math, through the
+    Plurimath family's OMML model — one `<m:oMathPara>` document per
+    embedded-math node. Non-math input raises `FormatError` (CLI exit 2).
+  </Card>
+  <Card title="JATS" icon="seti:xml">
+    JATS-compatible inline markup: an `<alternatives>` fragment holding
+    the MathML and an `inline-graphic` SVG data URI; reactions wrap in
+    `<disp-formula>`. Well-formed XML without a declaration, through
+    leptris.
   </Card>
   <Card title="Text" icon="seti:default">
     Canonical AsciiChem text. Round-trip conformance:
@@ -59,6 +70,8 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
 formula = AsciiChem.parse("H_2O")
 
 formula.to_mathml   # MathML XML string
+formula.to_omml     # OMML (embedded math only; Plurimath-backed)
+formula.to_jats     # JATS-compatible inline XML fragment
 formula.to_text     # "H_2O"
 formula.to_html     # '<span class="asciichem">H<sub>2</sub>O</span>'
 formula.to_latex    # "\\ce{H2O}"
@@ -74,6 +87,8 @@ mol.to_molfile      # V2000 molfile (molecules)
 
 ```sh
 asciichem convert -i "H_2O" -t mathml   # default
+asciichem convert -i '`K_c = 1`' -t omml  # embedded math only (FormatError otherwise)
+asciichem convert -i "H_2O" -t jats
 asciichem convert -i "H_2O" -t html
 asciichem convert -i "H_2O" -t latex
 asciichem convert -i "H_2O" -t cml
@@ -84,3 +99,71 @@ asciichem convert -f ethanol.mol --from molfile -t molfile
 ```
 
 The full option set is on the [CLI reference](/reference/cli/) page.
+Structure interchange grammars (`smiles`, `reaction-smiles`, `smarts`,
+`molfile`, `sdf`, `xyz`) and their written outputs are covered in
+[Structures and resolution](/guides/structures-and-resolution/).
+
+## OMML
+
+`to_omml` / `convert -t omml` emits Office Math Markup Language for
+embedded math. Every byte of the OMML comes from the Plurimath family's
+OMML model (`Plurimath::Math::Formula#to_omml`): AsciiChem selects the
+`EmbeddedMath` nodes and joins their documents, **one
+`<m:oMathPara>` document per embedded-math node** (multiple nodes are
+newline-separated).
+
+OMML is math only. Input with no embedded math — or a formula mixing
+chemistry and math such as ``H_2O `K_c = 1` `` — raises
+`AsciiChem::FormatError`, and the CLI reports the format error and
+exits 2:
+
+```sh
+asciichem convert -i "H_2O" -t omml
+# Format error: omml output needs embedded math (backtick-delimited AsciiMath)
+```
+
+Invalid AsciiMath raises `ParseError` (the Ruby reference validates
+backtick runs at parse time). This is the same math-less posture as the
+other math formats: a runtime without a math engine reports
+`FormatError`/unsupported for `omml` instead of emitting a math-less
+document.
+
+Abridged output for `` `K_c = 1` `` (namespace declarations and the
+`m:sSubPr`/`w:rPr` property block elided):
+
+```xml
+<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" ...>
+  <m:oMath>
+    <m:sSub>
+      <m:e><m:r><m:t>K</m:t></m:r></m:e>
+      <m:sub><m:r><m:t>c</m:t></m:r></m:sub>
+    </m:sSub>
+    <m:r><m:t>=</m:t></m:r>
+    <m:r><m:t>1</m:t></m:r>
+  </m:oMath>
+</m:oMathPara>
+```
+
+## JATS
+
+`to_jats` / `convert -t jats` emits JATS-compatible inline markup: a
+well-formed XML **fragment** (no XML declaration), serialized through
+leptris. The emitted shapes are:
+
+- **Formulas and structures** — an
+  `<alternatives xmlns:xlink="http://www.w3.org/1999/xlink">` root
+  holding the MathML rendering in
+  `<math xmlns="http://www.w3.org/1998/Math/MathML">` and, for
+  structures, the SVG rendering as a base64 data URI in
+  `<inline-graphic xlink:href="data:image/svg+xml;base64,…"/>`.
+- **Reactions and reaction cascades** — block-level:
+  `<disp-formula>` wraps the `<alternatives>`.
+- **Embedded math only** — `<alternatives>` carries the MathML without
+  the `inline-graphic` and without the `xmlns:xlink` declaration.
+- **Plain text** — escaped text inside `<alternatives>`:
+  `<alternatives>hello &lt;world&gt; &amp; friends</alternatives>`.
+
+The `<math>` child is the same rendering as `to_mathml`; the graphic's
+decoded bytes are exactly `to_svg`. See
+[JATS output](/guides/interop/jats-output/) for the full shape and
+worked examples.

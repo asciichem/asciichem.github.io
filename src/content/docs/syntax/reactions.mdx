@@ -118,6 +118,48 @@ Ag^+ + Cl^- -> AgCl
 Ions on either side are full `Molecule` instances with their charge
 captured on the relevant atom. Round-trip is exact.
 
+## Electrons and half-reactions
+
+Reaction terms accept the free electron `e^-` (or `e^+`), optionally
+coefficiented, so half-reactions are ordinary reactions:
+
+```asciichem
+Fe^3+ + e^- -> Fe^2+
+Cu^2+ + 2e^- -> Cu(s)
+```
+
+Electrons are `Model::Electron` terms — no atoms; they participate in
+the linter's charge balance only. `Fe^3+ + e^- -> Fe^2+` lints clean;
+`Cu^2+ + e^- -> Cu(s)` reports `charge is not balanced`. Canonical text
+and the wire form round-trip the electron term. See
+[Atoms](/syntax/atoms/#the-free-electron/) for the electron syntax and
+rejections.
+
+## Electrochemical cell notation
+
+Two half-cells are joined by the salt bridge `||`. Each half-cell is a
+`|`-separated list of species, the phase boundary between electrode and
+electrolyte:
+
+```asciichem
+Zn(s) | Zn^2+(aq) || Cu^2+(aq) | Cu(s)
+```
+
+- `|` is the **phase boundary** inside a half-cell; `||` is the **salt
+  bridge** between the two half-cells.
+- Whitespace around either separator is optional and canonicalises to
+  one space: `Zn(s)|Zn^2+(aq)||Cu^2+(aq)|Cu(s)` renders as the spaced
+  form.
+- A half-cell may list more than two species (`A | B | C || D | E`).
+- Both half-cells are required: a single half-cell
+  (`Zn(s) | Zn^2+(aq)`), a bare salt bridge (`||`), and a dangling
+  bridge (`Zn(s) || Cu(s) ||`) reject at parse time.
+
+The model is `Model::Cell` with left and right `Model::HalfCell`
+species lists; the wire form carries a `cell` node (`left[]`/`right[]`
+molecules), CML carries it through the `aci:` channel, and Text, HTML,
+LaTeX, MathML and SVG render it.
+
 ## What's not yet in v1
 
 - **Reversible resonance** is supported; **tautomerism** arrows are not.

@@ -22,14 +22,16 @@ directly, making it the highest-fidelity 2D path). Every grammar
 parses and renders in your browser: 2D structural diagram, typographic
 SVG, presentation MathML (L2 goldens, byte-identical across every
 runtime), canonical text, or the [asciichem-model](/models/) wire
-JSON. The URL fragment mirrors the editor
-(`#code=…&lang=…&mode=…`), so a playground link is a self-contained
-demo you can share.
+JSON. With SMILES or molfile input, the **SMILES** output mode closes
+the interchange loop — the deterministic SMILES writer re-emits the
+structure (the corpus-gated writer the CLI exposes as `-t smiles`). The URL
+fragment mirrors the editor (`#code=…&lang=…&mode=…`), so a playground
+link is a self-contained demo you can share.
 
-The SMILES reader takes the honest subset: aromatic rings, charges,
-isotopes, ring closures — but chirality (`@`, `@@`) and E/Z bond
-directions (`/`, `\`) raise the corpus-defined error instead of a
-wrong structure. Where the subset ends and why:
+The SMILES reader takes the molecule SMILES subset; query forms (`*`,
+SMARTS operators) raise the corpus-defined error instead of a wrong
+structure, and reaction SMILES (`>`) plus the batch grammars (SMARTS,
+SDF, XYZ) live in the CLI — see
 [structures and resolution](/guides/structures-and-resolution/).
 
 <LiveRenderer />

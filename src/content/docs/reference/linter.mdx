@@ -26,13 +26,13 @@ asciichem lint -i "..." -f json
 
 ## Built-in checks
 
-The thirteen checks self-register at load time; `Linter.run` walks the
+The fourteen checks self-register at load time; `Linter.run` walks the
 model once and collects their diagnostics, sorted by severity.
 
 | Check | Severity | What it validates |
 |---|---|---|
 | `BalanceCheck` | error | Stoichiometric atom conservation in reactions |
-| `ChargeBalanceCheck` | error | Charge conservation in reactions (v0.7+) |
+| `ChargeBalanceCheck` | error | Charge conservation in reactions (v0.7+), counting free electrons |
 | `BracketBalanceCheck` | error | Group bracket consistency |
 | `CrystalSanityCheck` | error/warning | Cell lengths positive, angles in (0, 180]; fractional coords in [0, 1) |
 | `ZMatrixReferenceCheck` | error | References point to earlier rows; distances positive |
@@ -44,11 +44,20 @@ model once and collects their diagnostics, sorted by severity.
 | `IdentifierFormatCheck` | error | `@cas`/`@inchi`/`@inchikey`/`@smiles` values parse offline (check digits, layer structure) |
 | `IdentifierConsistencyCheck` | error/warning | Identifier values agree with the molecule they annotate (InChI formula layer, SMILES element set) |
 | `IdentityCrossCheck` | error/warning | Derives the structure's InChI via the configured engine and compares against `@inchi`/`@inchikey` annotations; mismatch = error, absent engine = one guidance warning |
+| `MechanismFlowCheck` | error/warning | Reaction-centre validation for mapped mechanism flows (v0.12+): mapped atoms present in the step, source atom loses bond order, target atom gains bond order; plain endpoints warn |
 
 `IdentityCrossCheck` scales with the engine: without one it emits a
 single guidance warning; with one configured it derives every
 annotated molecule's identifier and asserts agreement — see
 [Local identity](/reference/identity/) for engine setup.
+
+`MechanismFlowCheck` (`mechanism_flow`) checks a step's mapped
+electron-flow endpoints (`| flow: :2 > :3`) against the step's parsed
+reaction: errors `unmapped-flow` (mapped source absent from reactants,
+or mapped target absent from products), `flow-source-not-broken`, and
+`flow-target-not-formed`; a plain verbatim endpoint without an atom map
+is an `unmapped-flow` warning. See
+[Atom-mapped flows](/syntax/mechanism/#atom-mapped-flows/).
 
 ## Diagnostic object
 

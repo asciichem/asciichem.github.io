@@ -47,7 +47,11 @@ AsciiChem::Citation.for_molecule(molecule)
 
 `for_molecule` resolves via the strongest identifier available
 (`@cas`, `@inchikey`, `@inchi`/`@smiles`, then names) and returns one
-`[source, bibitem]` pair per cited source. Annotate once, cite
+`[source, bibitem]` pair per cited source. The named source can be any
+shipped resolver source (`pubchem`, `opsin`, `common_chemistry`,
+`wikidata`, `chebi`, `chembl`); resolved records carry the registry
+conventions `chebi`, `chembl`, and `wikidata-qid` alongside `cas`,
+`inchikey`, `inchi`, and `canonical-smiles`. Annotate once, cite
 anywhere — the citation follows the molecule through every format.
 
 ## Anatomy of a dataset bibitem
@@ -85,17 +89,88 @@ against its InChIKey long after a URL changes.
 Per source, the fields differ the way two documents about one
 substance differ:
 
-| Field | PubChem | CAS Common Chemistry |
-|---|---|---|
-| Publisher | PubChem, U.S. National Library of Medicine | CAS Common Chemistry |
-| Title | *name* `- PubChem, U.S. National Library of Medicine substance record` | *name* `- CAS Common Chemistry substance record` |
-| Docidentifier | `PubChem CID 2244` | `CAS RN 50-78-2` |
-| Source link | `pubchem.ncbi.nlm.nih.gov/compound/{cid}` | `commonchemistry.cas.org/detail?cas_rn={rn}` |
-| Version | accessed date, from the record's provenance | accessed date, from the record's provenance |
-| Extra identifiers | CID, InChIKey, InChI, canonical SMILES | CAS RN, InChIKey, canonical SMILES, InChI, IUPAC name |
+| Source | Publisher | Docidentifier | Source link |
+|---|---|---|---|
+| PubChem | PubChem, U.S. National Library of Medicine | `PubChem CID 2244` | `pubchem.ncbi.nlm.nih.gov/compound/{cid}` |
+| CAS Common Chemistry | CAS Common Chemistry | `CAS RN 50-78-2` | `commonchemistry.cas.org/detail?cas_rn={rn}` |
+| Wikidata | Wikidata, Wikimedia Foundation | `Wikidata Q18216` | `www.wikidata.org/wiki/{qid}` |
+| ChEBI | ChEBI, European Bioinformatics Institute (EMBL-EBI) | `ChEBI CHEBI:15365` | `www.ebi.ac.uk/chebi/searchId.do?chebiId={id}` |
+| ChEMBL | ChEMBL, European Bioinformatics Institute (EMBL-EBI) | `ChEMBL CHEMBL25` | `www.ebi.ac.uk/chembl/compound_report_card/{id}/` |
+
+In every profile the title follows *name* `- <publisher> substance
+record`, the version is the accessed date from the record's provenance,
+and the keywords carry *every identifier the source returned* (for
+Wikidata: `wikidata-qid`, CAS, InChIKey, InChI, canonical SMILES; for
+ChEBI: `chebi` accession, InChIKey, InChI, canonical SMILES; for ChEMBL:
+`chembl` id, InChIKey, InChI, canonical SMILES).
 
 Adding a source means adding one citation profile next to its resolver
 adapter — the builder itself never changes.
+
+## Citation formats
+
+`asciichem cite` emits Relaton XML by default and writes three more
+formats for the bibliography tools your document pipeline already uses:
+`--format` (alias `-t`) selects `relaton`, `bibtex`, `csl`, or `ris`.
+
+```sh
+asciichem cite --cas 50-78-2                     # Relaton <bibitem type="dataset">
+asciichem cite --cas 50-78-2 --format bibtex     # BibTeX @misc entry
+asciichem cite --cas 50-78-2 -t csl              # CSL-JSON dataset item
+asciichem cite --cas 50-78-2 -t ris              # RIS TY  - DATA record
+```
+
+```ruby
+AsciiChem::Citation.to_bibtex(substance)        # @misc{InChIKey, ...}
+AsciiChem::Citation.to_csl_json(substance)      # CSL-JSON item
+AsciiChem::Citation.to_ris(substance)           # TY  - DATA ... ER  -
+AsciiChem::Citation.write(substance, "bibtex")  # relaton | bibtex | csl | ris
+```
+
+The same payload drives all four formats, so they cannot disagree. The
+entry key is deterministic: the **InChIKey** when the substance has one,
+otherwise `source:convention:value` of the first identifier, sanitised
+to BibTeX-key-safe characters. The year is the accessed-date year, and
+the note carries the docidentifier, source name, retrieval date, and the
+provenance sentence (version and attribution).
+
+BibTeX — aspirin resolved from PubChem:
+
+```bibtex
+@misc{BSYNRYMUTXBXSQ-UHFFFAOYSA-N,
+  title = {2-acetyloxybenzoic acid - PubChem, U.S. National Library of Medicine substance record},
+  year = {2026},
+  howpublished = {\url{https://pubchem.ncbi.nlm.nih.gov/compound/2244}},
+  note = {PubChem CID 2244; source: pubchem; retrieved: 2026-01-05; Retrieved from pubchem; PubChem, U.S. National Library of Medicine}
+}
+```
+
+BibTeX special characters in field values are escaped. CSL-JSON is one
+compact `dataset` item per (substance, source):
+
+```json
+{"id":"BSYNRYMUTXBXSQ-UHFFFAOYSA-N","type":"dataset","title":"2-acetyloxybenzoic acid - PubChem, U.S. National Library of Medicine substance record","publisher":"PubChem, U.S. National Library of Medicine","URL":"https://pubchem.ncbi.nlm.nih.gov/compound/2244","accessed":{"date-parts":[[2026,1,5]]},"note":"PubChem CID 2244; source: pubchem; retrieved: 2026-01-05; Retrieved from pubchem; PubChem, U.S. National Library of Medicine","keyword":"pubchem-cid=2244, inchikey=BSYNRYMUTXBXSQ-UHFFFAOYSA-N, inchi=InChI=1S/C9H8O4/c1-6(10)13-8-5-3-2-4-7(8)9(11)12/h2-5H,1H3,(H,11,12), canonical-smiles=CC(=O)OC1=CC=CC=C1C(=O)O"}
+```
+
+RIS is a `TY  - DATA` record terminated by `ER  - `:
+
+```text
+TY  - DATA
+TI  - 2-acetyloxybenzoic acid - PubChem, U.S. National Library of Medicine substance record
+AU  - PubChem, U.S. National Library of Medicine
+PY  - 2026
+UR  - https://pubchem.ncbi.nlm.nih.gov/compound/2244
+N1  - PubChem CID 2244; source: pubchem; retrieved: 2026-01-05; Retrieved from pubchem; PubChem, U.S. National Library of Medicine
+ID  - BSYNRYMUTXBXSQ-UHFFFAOYSA-N
+KW  - pubchem-cid=2244
+KW  - inchikey=BSYNRYMUTXBXSQ-UHFFFAOYSA-N
+KW  - inchi=InChI=1S/C9H8O4/c1-6(10)13-8-5-3-2-4-7(8)9(11)12/h2-5H,1H3,(H,11,12)
+KW  - canonical-smiles=CC(=O)OC1=CC=CC=C1C(=O)O
+ER  -
+```
+
+An unknown format is a cite error (`Citation.write` raises; the CLI
+prints `Cite error: …` and exits 4).
 
 ## One bibitem per (substance, source)
 
@@ -133,10 +208,37 @@ records, not from the wall clock.
 
 ## Sources and licensing
 
-Which source you cite is also a licensing decision:
+Which source you cite is also a licensing decision. All six shipped
+sources are registered **and on by default**; each record carries its
+source's required attribution and licence into provenance and into every
+emitted citation:
 
-- **PubChem** and **OPSIN** are on by default: keyless access,
-  permissive terms.
+| Source | Answers (conventions) | Attribution / licence |
+|---|---|---|
+| `pubchem` (default) | name, cas, pubchem-cid, inchikey, inchi, smiles, canonical-smiles | `PubChem, U.S. National Library of Medicine` — keyless, permissive |
+| `opsin` | iupac-name | `OPSIN, University of Cambridge Centre for Molecular Informatics` — keyless, permissive |
+| `common_chemistry` | cas | `CAS Common Chemistry (CC BY-NC 4.0)` — non-commercial; key-gated API |
+| `wikidata` | name, cas, inchi, inchikey, smiles, canonical-smiles | `Wikidata (CC0 1.0)` — public domain |
+| `chebi` | name, cas, inchi, inchikey, smiles, canonical-smiles | `ChEBI (CC BY 4.0)` — attribution |
+| `chembl` | name, inchi, inchikey, smiles, canonical-smiles | `ChEMBL (CC BY-SA 3.0)` — attribution, share-alike |
+
+Resolution precedence is pinned: PubChem first (the default source),
+then OPSIN, CAS Common Chemistry, Wikidata, ChEBI, and ChEMBL. A
+single-source lookup (`resolve`, and the CLI's `resolve --source`, which
+defaults to `pubchem`) stops at the first source that answers;
+`resolve_all` collects one record per answering source.
+
+- **PubChem** and **OPSIN** require no key: keyless access, permissive
+  terms.
+- **Wikidata** queries the Wikidata Query Service (SPARQL) over the
+  chemical properties P231 CAS, P233 canonical SMILES, P234 InChI, and
+  P235 InChIKey; names match the English label. Its data is CC0 1.0.
+- **ChEBI** queries the ChEBI backend search API (`es_search`), matching
+  on name, accession, InChI, InChIKey, SMILES, and CAS registrations.
+  Its data is CC BY 4.0 — attribution required.
+- **ChEMBL** queries the ChEMBL molecule REST resource (`pref_name`,
+  standard InChI/InChIKey, canonical SMILES flexmatch). Its data is
+  CC BY-SA 3.0 — attribution and share-alike.
 - **CAS Common Chemistry** is also **on by default** (maintainer
   decision, 2026-11-11): its data is **CC BY-NC 4.0** — non-commercial
   reuse with attribution — judged acceptable as a default, with the
@@ -144,10 +246,11 @@ Which source you cite is also a licensing decision:
   that must stay NC-free:
 
 ```ruby
-# all shipped sources (PubChem, OPSIN, Common Chemistry) are registered
+# all shipped sources (PubChem, OPSIN, Common Chemistry, Wikidata,
+# ChEBI, ChEMBL) are registered
 AsciiChem::Resolver.resolve(value: '50-78-2', convention: 'cas')
 
-# limit the set when your use requires it
+# limit the set when your use must stay NC/SA-free
 AsciiChem::Resolver.resolve(value: '50-78-2', convention: 'cas',
                             sources: [:pubchem, :opsin])
 ```
@@ -164,20 +267,23 @@ as CAS's access email specifies). Without a token, live lookups
 against `common_chemistry` return no record: the resolver skips the
 source (a failing source never poisons the others), documents warn
 and emit no bibitem, and seeded-cache records keep resolving
-offline. Resolution continues against PubChem and OPSIN. There is
+offline. Resolution continues against the other shipped sources —
+PubChem, OPSIN, Wikidata, ChEBI, and ChEMBL. There is
 no bulk-download or GitHub copy of the Common Chemistry dataset —
 the API and the web UI are CAS's only distribution channels, and
 the CC-derived records PubChem mirrors resolve key-free through
 PubChem itself, with PubChem provenance.
 
 The obligations ride with the data, and the gem is built so you can
-meet them: the required attribution
-(`CAS Common Chemistry (CC BY-NC 4.0)`) rides in every record's
-provenance — including cached records — and into every emitted
-bibitem as a `type="provenance"` note, so whatever you publish
-downstream still carries it. Keep that attribution intact when you
-redistribute. If the NC terms don't fit your use, limit sources (in
-Ruby with `sources:`, or in Metanorma documents with the
+meet them: the required attribution for each source
+(`CAS Common Chemistry (CC BY-NC 4.0)`, `ChEBI (CC BY 4.0)`,
+`ChEMBL (CC BY-SA 3.0)`, `Wikidata (CC0 1.0)`, PubChem's and OPSIN's)
+rides in every record's provenance — including cached records — and
+into every emitted citation as a provenance note (`type="provenance"`
+in Relaton; the `note` field in BibTeX, CSL-JSON, and RIS), so whatever
+you publish downstream still carries it. Keep that attribution intact
+when you redistribute. If the NC or SA terms don't fit your use, limit
+sources (in Ruby with `sources:`, or in Metanorma documents with the
 `:asciichem-sources:` attribute — see
 [Chemistry in Metanorma](/guides/metanorma/)); PubChem's record for
 the same substance remains available either way.

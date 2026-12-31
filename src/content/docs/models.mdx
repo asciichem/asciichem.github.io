@@ -17,7 +17,7 @@ versioned schemas. One dataset, many implementations, no drift.
 
 | Layer | What it provides |
 |---|---|
-| `schemas/v1/*.yaml` | 19 JSON Schemas (draft 2020-12) — one per node type: formula, atom, molecule, group, bond, reaction, reaction-cascade, electron-configuration, embedded-math, text, name, identifier, mechanism, spectrum, crystal, zmatrix, calculation, provenance, substance-record |
+| `schemas/v1/*.yaml` | 21 JSON Schemas (draft 2020-12) — one per node type: formula, atom, molecule, group, bond, reaction, reaction-cascade, electron-configuration, electron, cell, embedded-math, text, name, identifier, mechanism, spectrum, crystal, zmatrix, calculation, provenance, substance-record |
 | `models/asciichem/*.lutaml` | The source of truth: lutaml model definitions the schemas are maintained against |
 | `lib/asciichem_model/validators.rb` | Ruby validators (memoized schema loading; `if/then` type discriminators — no exponential `anyOf` dispatch) |
 | `schemas/v1/types/*.ts` | Generated TypeScript types, so TS consumers get the contract as types, not strings |
@@ -50,6 +50,12 @@ Ingest it with `AsciiChem.from_model_json(json)` (Ruby) or
 `fromModelJSON(json)` (TypeScript). The lossless core set round-trips;
 beyond-core node types (spectra, crystals, …) are emission-only until
 their corpus round-trip levels land.
+
+Recent wire additions ride the same v1 schemas: `electron` (`charge`,
+optional `coefficient`) and `cell` (`left`/`right` molecule arrays)
+nodes from grammar v0.12.0; `atomMap` on atoms and
+`sourceAtomMap`/`targetAtomMap` on mechanism flows; and the identifier
+conventions `chebi`, `chembl`, and `wikidata-qid`.
 
 ## How each implementation consumes it
 

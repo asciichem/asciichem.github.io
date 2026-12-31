@@ -44,6 +44,35 @@ AsciiChem's surrounding `<mrow>`.
 For text output, the original backtick-delimited source is reproduced
 verbatim — round-trip is exact.
 
+### OMML
+
+For OMML output (`to_omml` / `asciichem convert -t omml`), every byte
+comes from the Plurimath family's OMML model
+(`Plurimath::Math::Formula#to_omml`): AsciiChem selects the
+`EmbeddedMath` nodes and joins their documents, **one `<m:oMathPara>`
+document per embedded-math node** (multiple nodes are newline-separated).
+
+```sh
+asciichem convert -i '`K_c = 1`' -t omml
+```
+
+OMML is math only: non-math input — including a formula that mixes
+chemistry and math — raises `AsciiChem::FormatError` (CLI exit 2,
+`omml output needs embedded math (backtick-delimited AsciiMath)`).
+A runtime without a math engine follows the same math-less posture as
+the other math formats: it reports `FormatError`/unsupported rather
+than emitting a math-less document. Invalid AsciiMath raises
+`ParseError`. See [OMML](/reference/formats/#omml) for the output
+shape.
+
+### JATS
+
+JATS-compatible output (`to_jats` / `asciichem convert -t jats`)
+carries the same MathML rendering inside an `<alternatives>` fragment —
+paired with an `inline-graphic` SVG data URI when the formula has a
+structure to draw, and omitted for embedded-math-only input. See
+[JATS output](/guides/interop/jats-output/).
+
 ## Why Plurimath?
 
 - It already handles AsciiMath, LaTeX, UnicodeMath, OMML, and MathML.

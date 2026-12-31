@@ -164,6 +164,7 @@ export default defineConfig({
           label: "Interop",
           items: [
             { label: "mhchem import", slug: "guides/interop/mhchem-import" },
+            { label: "JATS output", slug: "guides/interop/jats-output" },
           ],
         },
         {

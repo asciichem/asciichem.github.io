@@ -8,16 +8,19 @@
  *
  * Output modes: 2D structural diagram, typographic SVG, presentation
  * MathML (L2 goldens, byte-identical with the Ruby reference),
- * canonical text, and the asciichem-model v1 wire JSON.
+ * canonical text, canonical SMILES (the structure-interchange writer,
+ * available with the SMILES and molfile grammars), and the
+ * asciichem-model v1 wire JSON.
  *
  * Formula-only molecules render typographically in diagram mode: a
  * formula is not a structure (C2H6O is ethanol or dimethyl ether) —
  * structure comes from authored bonds/rings or database identifiers.
  *
- * The SMILES subset is honest about its edges: chirality (`@`, `@@`)
- * and E/Z bond directions (`/`, `\`) raise the corpus-defined clean
- * ParseError instead of a wrong structure. The error box is shared
- * with every other parse error — no special casing.
+ * The SMILES subset is honest about its edges: wildcard atoms (`*`) and
+ * SMARTS query forms raise the corpus-defined clean ParseError instead
+ * of a wrong structure, and reaction SMILES (`>`) is not part of the
+ * client bundle — the format/batch grammars live in the CLI. The error
+ * box is shared with every other parse error — no special casing.
  */
 interface Props {
   initial?: string;
@@ -85,6 +88,13 @@ const compact = Astro.props.compact ?? false;
         <button type="button" class="lr-mode" data-mode="typographic" aria-pressed="false">Typography</button>
         <button type="button" class="lr-mode" data-mode="mathml" aria-pressed="false">MathML</button>
         <button type="button" class="lr-mode" data-mode="text" aria-pressed="false">Text</button>
+        <button
+          type="button"
+          class="lr-mode"
+          data-mode="smiles"
+          aria-pressed="false"
+          title="Canonical SMILES (deterministic writer)"
+        >SMILES</button>
         <button type="button" class="lr-mode" data-mode="wire" aria-pressed="false">Wire JSON</button>
       </div>
       <!-- tabindex="0": the output pane scrolls (WCAG 2.1.1); keyboard
@@ -237,6 +247,12 @@ const compact = Astro.props.compact ?? false;
   .live-renderer[data-lang="molfile"] .lr-presets button:not([data-for="molfile"]) {
     display: none;
   }
+  /* Canonical SMILES output closes the structure-interchange loop for
+   * the structure grammars; in AsciiChem mode the canonical view is
+   * Text. */
+  .live-renderer[data-lang="asciichem"] .lr-mode[data-mode="smiles"] {
+    display: none;
+  }
   .lr-modes {
     display: flex;
     flex-wrap: wrap;
@@ -315,7 +331,7 @@ const compact = Astro.props.compact ?? false;
 </style>
 
 <script>
-  import { parse, parseSmiles, parseMolfile, renderMathml, Formula, Molecule } from "asciichem";
+  import { parse, parseSmiles, parseMolfile, renderMathml, writeSmiles, Formula, Molecule } from "asciichem";
 
   // Embedded math (`` `K_c = 1` ``) renders through the plurimath
   // family — the same package the ts runtime consumes (byte-identical
@@ -436,6 +452,7 @@ const compact = Astro.props.compact ?? false;
       sharedMode === "typographic" ||
       sharedMode === "mathml" ||
       sharedMode === "text" ||
+      sharedMode === "smiles" ||
       sharedMode === "wire"
     ) {
       mode = sharedMode;
@@ -497,6 +514,14 @@ const compact = Astro.props.compact ?? false;
         const pre = document.createElement("pre");
         pre.textContent = formula.toText();
         output.append(pre);
+      } else if (mode === "smiles") {
+        // Canonical SMILES writer: SMILES/molfile in, deterministic
+        // SMILES out — the structure-interchange loop closed in the
+        // browser. Constructs with no SMILES form raise the shared
+        // ParseError and land in the error box.
+        const pre = document.createElement("pre");
+        pre.textContent = writeSmiles(formula);
+        output.append(pre);
       } else {
         const svg =
           mode === "structural" ? formula.toStructuralSvg() : formula.toSvg();
@@ -519,8 +544,21 @@ const compact = Astro.props.compact ?? false;
     scheduleShare();
   }
 
+  function syncModeButtons(): void {
+    for (const button of editor.querySelectorAll<HTMLButtonElement>(".lr-mode")) {
+      const active = button.dataset.mode === mode;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+  }
+
   function setLang(next: string): void {
     lang = next;
+    // The canonical SMILES output follows the structure grammars;
+    // switching back to AsciiChem returns to the default diagram view
+    // so no hidden mode stays active.
+    if (lang === "asciichem" && mode === "smiles") mode = "structural";
+    syncModeButtons();
     editor.dataset.lang = lang;
     label.textContent = LABELS[lang] ?? LABELS.asciichem;
     for (const button of editor.querySelectorAll<HTMLButtonElement>(".lr-door")) {
@@ -538,11 +576,7 @@ const compact = Astro.props.compact ?? false;
   for (const button of editor.querySelectorAll<HTMLButtonElement>(".lr-mode")) {
     button.addEventListener("click", () => {
       mode = button.dataset.mode ?? "structural";
-      for (const other of editor.querySelectorAll<HTMLButtonElement>(".lr-mode")) {
-        const active = other.dataset.mode === mode;
-        other.classList.toggle("is-active", active);
-        other.setAttribute("aria-pressed", String(active));
-      }
+      syncModeButtons();
       render();
     });
   }
@@ -555,10 +589,5 @@ const compact = Astro.props.compact ?? false;
   }
 
   readShare();
-  for (const other of editor.querySelectorAll<HTMLButtonElement>(".lr-mode")) {
-    const active = other.dataset.mode === mode;
-    other.classList.toggle("is-active", active);
-    other.setAttribute("aria-pressed", String(active));
-  }
   setLang(lang);
 </script>

@@ -1,58 +1,131 @@
 ---
 title: Structures and resolution
-description: Bring database chemistry into AsciiChem — SMILES and molfile ingestion, and resolving identifiers into substance records.
+description: Bring database chemistry into AsciiChem — SMILES, reaction SMILES, SMARTS, molfile, SDF, and XYZ ingestion, and resolving identifiers into substance records.
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
 AsciiChem's model has two more front doors besides the ASCII syntax:
-**structure interchange** (SMILES, molfile) and **resolution**
-(identifiers → substance records). Both land in the same semantic
-model, so every formatter and the wire form work unchanged.
+**structure interchange** (SMILES, reaction SMILES, SMARTS, molfile,
+SDF, XYZ) and **resolution** (identifiers → substance records). Both
+land in the same semantic model, so every formatter and the wire form
+work unchanged.
 
 ## Structure interchange
 
 A molecular formula is not a structure — `C_2H_6O` is ethanol or
-dimethyl ether. The chemistry world carries connectivity as SMILES or
-connection tables (molfile/SDF), and so does AsciiChem:
+dimethyl ether. The chemistry world carries connectivity as SMILES,
+reaction SMILES, SMARTS, connection tables (molfile/SDF), and Cartesian
+coordinates (XYZ), and so does AsciiChem:
 
 ```ruby
 AsciiChem.parse_smiles("CC(=O)OC1=CC=CC=C1C(=O)O")  # aspirin
-AsciiChem.parse_molfile(molfile_text)                # V2000, coordinates preserved
+AsciiChem.parse_reaction_smiles("CCO>O>C=O")        # reaction SMILES → Reaction
+AsciiChem.parse_smarts("CC(=O)O")                   # SMILES-compatible SMARTS subset
+AsciiChem.parse_molfile(molfile_text)               # V2000, coordinates preserved
+AsciiChem.parse_sdf(sdf_text)                       # multi-record → [Formula, ...]
+AsciiChem.parse_xyz(xyz_text)                       # → [Formula, ...] (x2/y2/z2)
 ```
 
-Both produce ordinary `Model::Molecule`s: bonds, ring closures,
-charges, isotopes, aromaticity. Render them (`to_structural_svg`),
-re-emit them (`to_smiles` — a deterministic writer; aspirin
-round-trips exactly), or serialise to the [wire form](/models/).
+Every grammar produces ordinary `Model` nodes: bonds, ring closures,
+charges, isotopes, aromaticity, stereo marks, coordinates. Render them
+(`to_structural_svg`), re-emit them (`to_smiles`, `write_reaction_smiles`,
+`write_sdf`, `write_xyz`, `to_molfile`), or serialise to the
+[wire form](/models/).
+
+| Grammar / format | Ruby | `--from` | `-t` (written output) |
+|---|---|---|---|
+| SMILES molecule | `parse_smiles` / `to_smiles` | `smiles` | `smiles` |
+| Reaction SMILES | `parse_reaction_smiles` / `write_reaction_smiles` | `reaction-smiles` (`smiles` auto-detects `>`) | `reaction-smiles` |
+| SMARTS | `parse_smarts` | `smarts` | — |
+| Molfile V2000 | `parse_molfile` / `to_molfile` | `molfile` | `molfile` |
+| SDF (multi-record) | `parse_sdf` / `write_sdf` | `sdf` | `sdf` |
+| XYZ coordinates | `parse_xyz` / `write_xyz` | `xyz` | `xyz` |
 
 From the CLI:
 
 ```sh
 asciichem convert -i "CCO" --from smiles -t structural-svg
+asciichem convert -i "CCO>O>C=O" --from smiles -t reaction-smiles
 asciichem convert -f ethanol.mol --from molfile -t model-json
+asciichem convert -f records.sdf --from sdf -t smiles
 ```
 
-The supported subset is honest about its edges: chirality (`@`) and
-E/Z bond directions (`/` `\`) raise actionable errors rather than
-silently dropping stereo.
+A multi-record SDF or XYZ input emits one output per record, in order.
 
-The [playground](/playground/) takes all three grammars side by side —
-type AsciiChem, paste a database SMILES, or paste a molfile and watch
-its coordinates drive the diagram. Same model, same renderers, in
-your browser.
+### Reaction SMILES and atom maps
+
+Reaction SMILES uses the three-field form `reactants>agents>products`:
+the agents ride the reaction's above-arrow condition (dotted agents
+become separate condition terms), and empty middle fields are allowed.
+
+```ruby
+AsciiChem.parse_reaction_smiles("CCO>O>C=O").to_text
+# => "C-C-O ->[O] C=O"
+AsciiChem.write_reaction_smiles(reaction)   # => "CCO>O>C=O"
+```
+
+Atom maps travel through every grammar: SMILES `[C:1]O` and SMARTS
+`[C:1]O` read into `Atom#atom_map` (AsciiChem spells the same atom
+`C@map(1)`), and reaction SMILES writes mapped atoms back as `[C:1]`:
+
+```ruby
+AsciiChem.parse_smiles("[C:1]O").to_text          # => "C@map(1)-O"
+AsciiChem.parse("C@map(1)").to_model_json         # ... "atomMap":"1"
+AsciiChem.parse_reaction_smiles("[CH3:1][OH:2]>>[CH3:1]O").to_text
+# => "C@map(1)-O@map(2) -> C@map(1)-O"
+```
+
+Reaction SMILES requires both arrows (two `>` separators) and at least
+one reactant and one product. See
+[Atom maps](/syntax/atoms/#atom-maps/) and
+[Mechanism flows](/syntax/mechanism/#atom-mapped-flows/) for the ids'
+other use.
+
+### SMARTS
+
+`--from smarts` / `parse_smarts` accepts the SMILES-compatible subset of
+SMARTS. Query-only features reject with a positioned `ParseError` naming
+the feature — wildcard atoms (`*`), atomic numbers (`[#6]`), any-bond
+(`~`), negation (`[!C]`), recursive SMARTS (`[$(C)]`), ring queries
+(`[R]`), and H-count queries (`[h]`) — never a silently wrong structure.
+
+### SDF and XYZ
+
+- **SDF** is a multi-record file: `$$$$`-delimited V2000 molblocks, one
+  `Formula` per record, authored coordinates preserved
+  (`C@(0,0,0)-C@(1.5,0,0)-O@(2,1,0)`). `write_sdf` emits each molblock
+  terminated by `$$$$`.
+- **XYZ** is a sequence of records — atom count, comment line, then one
+  `Element x y z` line per atom. Atoms land with `x2`/`y2`/`z2`
+  coordinates; `write_xyz` emits canonical six-decimal records (the
+  comment line stays blank unless `comment:` is passed). Malformed
+  counts, short records, non-numeric coordinates, unknown elements, and
+  a missing comment line reject with positioned errors.
+
+The supported subsets are honest about their edges: SMILES rejects
+wildcards (`*`), bonded ring closures (`C=1CCCCC=1`), unclosed rings,
+empty components, and trailing garbage with actionable errors; SMARTS
+query features reject by name. Stereo marks (`@`/`@@`, `/`, `\`) cross
+into the model's stereo representation.
+
+The [playground](/playground/) takes AsciiChem, SMILES, and molfile
+side by side and shows canonical SMILES when a structure grammar is
+active — same model, same renderers, in your browser.
 
 ## Resolution
 
 Resolution turns identifiers into substance records with provenance
 (TODO.v2 07). All shipped sources — PubChem (keyless, permissive),
-OPSIN, and CAS Common Chemistry — are registered **and on by
-default**; every record carries its source's required attribution,
-and callers limit the set explicitly (`sources:`) when license
-obligations require it. A failing source never poisons the others:
-the resolver skips sources that answer with errors (CAS key-gated
-the Common Chemistry API — export `COMMON_CHEMISTRY_API_KEY` for
-live lookups there; see
+OPSIN, CAS Common Chemistry, Wikidata, ChEBI, and ChEMBL — are
+registered **and on by default**; every record carries its source's
+required attribution and licence, and callers limit the set explicitly
+(`sources:`) when license obligations require it. Resolution precedence
+is pinned with PubChem first, then OPSIN, Common Chemistry, Wikidata,
+ChEBI, and ChEMBL. A failing source never poisons the others: the
+resolver skips sources that answer with errors (CAS key-gated the
+Common Chemistry API — export `COMMON_CHEMISTRY_API_KEY` for live
+lookups there; see
 [Sources and licensing](/guides/citing-substances/#sources-and-licensing/)).
 
 ```ruby

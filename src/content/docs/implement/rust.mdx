@@ -62,7 +62,7 @@ Two behaviours worth knowing:
 | Layer | Entry point | Notes |
 |---|---|---|
 | Structures | `smiles::parse_smiles` / `write_smiles`, `molfile::parse_molfile` / `write_molfile` | corpus SMILES + perception families, molfile stereo-code gate, deterministic re-emission |
-| Linter | `linter` | the reference's thirteen checks (asciichem-rs#20) — the ten with a counterpart in the current model subset are ported; the three node-kind checks (Crystal, Spectrum, ZMatrix) port with the model-subset expansion |
+| Linter | `linter` | the reference's checks (asciichem-rs#20) — the ones with a counterpart in the current model subset are ported; the node-kind checks (Crystal, Spectrum, ZMatrix) port with the model-subset expansion |
 | Identity | `identity::derive`, `identity::derive_from_molfile` | InChI, AuxInfo, InChIKey — in-process |
 | Resolver | `resolver` | identifiers → substance records with provenance |
 | Citation | `citation::to_xml` | dataset-type Relaton bibitems |

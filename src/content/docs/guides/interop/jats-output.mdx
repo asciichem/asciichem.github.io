@@ -1,0 +1,148 @@
+---
+title: JATS output
+description: JATS-compatible inline markup from the reference implementation — the alternatives wrapping shape, inline-graphic SVG data URIs, disp-formula reactions, and the text and math-only cases.
+---
+
+JATS (the Journal Article Tag Suite) describes inline chemistry as
+alternatives: a MathML rendering for readers whose systems render math
+and a graphic fallback for those that do not. AsciiChem's reference
+implementation emits that shape with `to_jats` / `asciichem convert -t
+jats`.
+
+```sh
+asciichem convert -i "H_2O" -t jats
+asciichem convert -i "2H_2 + O_2 -> 2H_2O" -t jats
+```
+
+```ruby
+AsciiChem.parse("H_2O").to_jats
+```
+
+The whole rendering is one well-formed XML **fragment** serialized
+through leptris — no XML declaration (`<?xml …?>`), no surrounding
+document. The root element is `<alternatives>` for a formula and
+`<disp-formula>` for a reaction.
+
+## Formulas and structures
+
+A formula or structure renders as `<alternatives>`, holding the MathML
+rendering followed by the SVG rendering as a base64 `inline-graphic`
+data URI. The `xmlns:xlink` declaration is present on the root because
+of the `xlink:href` attribute:
+
+```xml
+<alternatives xmlns:xlink="http://www.w3.org/1999/xlink">
+  <math xmlns="http://www.w3.org/1998/Math/MathML">
+    <mrow>
+      <mrow>
+        <msub>
+          <mi mathvariant="normal">H</mi>
+          <mn>2</mn>
+        </msub>
+        <mi mathvariant="normal">O</mi>
+      </mrow>
+    </mrow>
+  </math>
+  <inline-graphic xlink:href="data:image/svg+xml;base64,…"/>
+</alternatives>
+```
+
+(Shown pretty-printed; the serialization is a single line and the
+base64 payload is elided.)
+
+- The `<math>` child is the same rendering as `to_mathml`, with its XML
+  declaration removed.
+- The `inline-graphic` decodes (base64) to exactly `to_svg` — the
+  typographic SVG rendering, self-contained and deterministic.
+- A formula mixing embedded math and chemistry carries both children and
+  the `xmlns:xlink` declaration.
+
+## Embedded math only
+
+When the input is embedded math alone (`` `K_c = 1` ``), there is no
+structure to draw: `<alternatives>` carries the MathML only. The
+`inline-graphic` is omitted, and so is the `xmlns:xlink` declaration:
+
+```xml
+<alternatives>
+  <math xmlns="http://www.w3.org/1998/Math/MathML">
+    <mrow>
+      <mrow>
+        <msub>
+          <mi>K</mi>
+          <mi>c</mi>
+        </msub>
+        <mo>=</mo>
+        <mn>1</mn>
+      </mrow>
+    </mrow>
+  </math>
+</alternatives>
+```
+
+(Nested namespace declarations on the embedded-math fragment are
+elided for readability.)
+
+## Reactions and cascades
+
+A reaction (or a multi-step reaction cascade) is block-level: the
+`<alternatives>` is wrapped in `<disp-formula>`:
+
+```xml
+<disp-formula>
+  <alternatives xmlns:xlink="http://www.w3.org/1999/xlink">
+    <math xmlns="http://www.w3.org/1998/Math/MathML">
+      <mrow>
+        <mrow>
+          <mn>2</mn>
+          <msub>
+            <mi mathvariant="normal">H</mi>
+            <mn>2</mn>
+          </msub>
+          <mo>+</mo>
+          <msub>
+            <mi mathvariant="normal">O</mi>
+            <mn>2</mn>
+          </msub>
+          <mo>→</mo>
+          <mn>2</mn>
+          <msub>
+            <mi mathvariant="normal">H</mi>
+            <mn>2</mn>
+          </msub>
+          <mi mathvariant="normal">O</mi>
+        </mrow>
+      </mrow>
+    </math>
+    <inline-graphic xlink:href="data:image/svg+xml;base64,…"/>
+  </alternatives>
+</disp-formula>
+```
+
+## Plain text
+
+A `Text` node — or a formula made only of `Text` nodes — renders as
+escaped text inside `<alternatives>`, with no MathML and no graphic:
+
+```xml
+<alternatives>hello &lt;world&gt; &amp; friends</alternatives>
+```
+
+Markup characters in the source are escaped (`<`, `>`, `&`), so the
+fragment stays well-formed.
+
+## Guarantees
+
+| Property | Behaviour |
+|---|---|
+| Serialization | leptris-owned XML; one well-formed fragment |
+| XML declaration | never emitted |
+| Root element | `<alternatives>` (formula, text, math) or `<disp-formula>` (reaction, cascade) |
+| Child order | `<math>` first, then `<inline-graphic>` when a graphic is present |
+| Graphic encoding | `data:image/svg+xml;base64,` + strict base64 of `to_svg` |
+| Math rendering | identical to `to_mathml` (declaration stripped) |
+| Determinism | identical input yields byte-identical output |
+
+JATS is an output format: AsciiChem does not parse JATS markup back
+into the model. For the math-only output format, see
+[OMML](/reference/formats/#omml).

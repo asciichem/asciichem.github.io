@@ -51,6 +51,8 @@ chemistry.
 | Formatter | Output |
 | --------- | ------ |
 | MathML    | The wrapped formula's `.to_mathml`, with outer `<math>` stripped so the fragment slots into AsciiChem's `<mrow>` |
+| OMML      | The wrapped formula's `.to_omml` — one `<m:oMathPara>` per embedded-math node; non-math input raises `FormatError` |
+| JATS      | The MathML rendering inside `<alternatives>` (no graphic for math-only input) |
 | Text      | The backtick-wrapped source verbatim |
 | HTML      | The wrapped formula's `.to_mathml` (browsers render MathML natively) |
 | LaTeX     | `$<formula.to_latex>$` (math mode inside `\ce{}`) |
