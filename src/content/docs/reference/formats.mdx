@@ -154,8 +154,9 @@ leptris. The emitted shapes are:
   `<alternatives xmlns:xlink="http://www.w3.org/1999/xlink">` root
   holding the MathML rendering in
   `<math xmlns="http://www.w3.org/1998/Math/MathML">` and, for
-  structures, the SVG rendering as a base64 data URI in
-  `<inline-graphic xlink:href="data:image/svg+xml;base64,…"/>`.
+  structures, the SVG rendering as a base64 data URI in an
+  `inline-graphic` element whose `xlink:href` attribute carries
+  `data:image/svg+xml;base64,…`.
 - **Reactions and reaction cascades** — block-level:
   `<disp-formula>` wraps the `<alternatives>`.
 - **Embedded math only** — `<alternatives>` carries the MathML without
