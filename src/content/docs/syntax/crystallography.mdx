@@ -128,6 +128,62 @@ CML files written by older AsciiChem versions (using the
 emit always prefers native wire; the parse accepts either form.
 :::
 
+## Interchange (CIF)
+
+The crystal model exchanges with CIF (IUCr Crystallographic Information
+File). Import turns a CIF into `crystal[...]` nodes; export writes a
+minimal deterministic CIF back.
+
+```sh
+asciichem convert -f nacl.cif --from cif -t text
+# crystal[NaCl](a=5.64,b=5.64,c=5.64,alpha=90,beta=90,gamma=90,sg=F m -3 m){Na@t("Na1")@f(0,0,0) Cl@t("Cl1")@f(0.5,0.5,0.5)}
+asciichem convert -i "crystal[NaCl](a=5.64,sg=Fm-3m){Na@f(0,0,0)}" -t cif
+```
+
+### Import
+
+- `data_<name>` blocks become crystal names; multiple `data_` blocks
+  become one `Crystal` node each.
+- Cell tags `_cell_length_a/b/c` and `_cell_angle_alpha/beta/gamma`
+  fill `a=…,alpha=…`; standard uncertainties (`5.640(2)`) are dropped
+  and the numbers canonicalized (`5.640` → `5.64`).
+- Space group comes from `_symmetry_space_group_name_H-M`, then
+  `_space_group_name_H-M_alt`, `_space_group_IT_number`, or
+  `_symmetry_Int_Tables_number` (`sg=…`).
+- `_atom_site_*` loops (`_atom_site_label`, `_atom_site_type_symbol`,
+  `_atom_site_fract_x/_y/_z`, optional `_atom_site_occupancy`) become
+  `@f(x,y,z)` atoms. The label is kept as the atom title
+  (`@t("Na1")`); the element comes from `_atom_site_type_symbol` or,
+  when absent, from the leading letters of the label.
+- `#` comments, quoted values (`'…'` / `"…"`) and `;` text fields are
+  handled; non-atom-site loops (symmetry operations, geometry tables)
+  are skipped, and extra atom-site columns (occupancy, U_iso, …) are
+  tolerated.
+- Malformed input rejects with a positioned error (line number):
+  missing fractional coordinates (Cartesian-only loops name the
+  missing tags), invalid numbers, loop value counts that do not divide
+  the columns, unterminated quotes/text fields, `save_` frames,
+  underivable element symbols, empty blocks.
+
+### Export
+
+`-t cif` (or `write_cif` / `Cif.write` / `to_cif` depending on the
+runtime) writes `data_<name>`, the set cell tags, the space group
+(quoted when it needs quoting), and an atom-site loop with fractional
+coordinates — labels from `atom_title` or `<Element><n>`,
+deterministic number formatting. `crystal → CIF → import` reproduces
+the same model; atoms without fractional coordinates reject.
+
+| Runtime | Import | Export |
+|---|---|---|
+| Ruby | `AsciiChem::Cif.parse(source)` / `AsciiChem.parse_cif` | `AsciiChem::Cif.write(node)` / `node.to_cif` |
+| TypeScript | `parseCif(source)` | `writeCif(node)` / `node.toCif()` |
+| Python | `asciichem.parse_cif(source)` | `asciichem.write_cif(node)` |
+| Rust | `asciichem::cif::parse_cif(source)` | `asciichem::cif::write_cif(&nodes)` |
+
+The CLI form is `asciichem convert --from cif` and `asciichem convert
+-t cif` in every runtime.
+
 ## Beyond formulas
 
 Crystallography was the first of the beyond-formulas constructs; the
