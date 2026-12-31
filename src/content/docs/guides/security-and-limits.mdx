@@ -1,0 +1,67 @@
+---
+title: Security and limits
+description: The resource ceilings every AsciiChem runtime enforces on untrusted input and resolver network responses — input size, nesting depth, HTTPS-only resolver transport, redirect hops, response size, and cache entries.
+---
+
+AsciiChem parses untrusted text (documents, paste-ins, API and MCP
+callers) and can fetch records from the network during resolution.
+Every implementation applies the same ceilings so the same input is
+refused the same way everywhere — an oversized or deeply nested source
+fails loudly instead of exhausting memory or stack. The ceilings sit far
+above legitimate chemistry: the shared conformance corpus tops out
+around 3.5 KB and depth 10.
+
+## Input limits
+
+| limit | value | constant |
+|---|---|---|
+| input size | 1 MiB | `MAX_INPUT_BYTES` |
+| bracket nesting depth | 32 | `MAX_NESTING_DEPTH` |
+
+A violation is a limit error — `LimitError` (a `ParseError` subclass) in
+Ruby, TypeScript and Python, and a `ParseError` with `is_limit()` true in
+Rust — with the message `input limit exceeded: …`.
+
+- The nesting depth counts `(` / `[` / `{` levels; quoted text (`"…"`) and
+  backtick math (`` `…` ``) are skipped — their contents are not chemistry
+  structure.
+- SMILES and molfile inputs are size-capped only (their grammar carries
+  no bracket nesting).
+
+## Resolver limits
+
+Resolution reaches the network only when you ask it to (an explicit
+`resolve` call with a live transport; offline fetches and replayed
+fixtures never touch the network). The HTTP transports and the on-disk
+resolution cache share one posture:
+
+| limit | value | constant |
+|---|---|---|
+| transport | HTTPS only | — |
+| redirect hops | 3 | `MAX_REDIRECTS` |
+| response size | 1 MiB | `MAX_RESPONSE_BYTES` |
+| timeouts | 5 s connect / 10 s read (15 s overall in TypeScript) | — |
+
+- Non-`https` URLs are rejected before any request; a redirect to a
+  non-https location is rejected the same way when followed.
+- A response whose declared `Content-Length` exceeds the ceiling is
+  refused before the body is read; the streamed body is capped as it is
+  read.
+- The cache applies the same ceiling: an entry larger than
+  `MAX_RESPONSE_BYTES` reads as a miss, and a substance whose serialized
+  entry would exceed it is not written.
+- The cache lives in the user cache directory (`$XDG_CACHE_HOME`, else
+  `~/.cache`), never inside an installed package.
+
+## Per runtime
+
+| Runtime | input limit error | resolver constants |
+|---|---|---|
+| Ruby | `AsciiChem::LimitError` | `AsciiChem::Limits::MAX_RESPONSE_BYTES`, `MAX_REDIRECTS` |
+| TypeScript | `LimitError` | `MAX_RESPONSE_BYTES`, `MAX_REDIRECTS` (package exports) |
+| Python | `asciichem.LimitError` | `asciichem.limits.MAX_RESPONSE_BYTES`, `MAX_REDIRECTS` |
+| Rust | `ParseError::is_limit()` | `asciichem::MAX_RESPONSE_BYTES`, `MAX_REDIRECTS` |
+
+The exact behaviour is pinned by boundary tests in each repository
+(just-under passes, just-over errors) — see the Resource limits section
+of each implementation's README.

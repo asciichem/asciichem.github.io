@@ -102,6 +102,7 @@ export default defineConfig({
             { label: "Supported Rubies", slug: "guides/supported-rubies" },
             { label: "Supported runtimes", slug: "guides/supported-runtimes" },
             { label: "Performance", slug: "guides/performance" },
+            { label: "Security and limits", slug: "guides/security-and-limits" },
           ],
         },
         {
