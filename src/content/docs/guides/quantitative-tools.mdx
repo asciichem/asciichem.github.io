@@ -1,0 +1,195 @@
+---
+title: Quantitative tools
+description: Balance reactions, compute molar and exact mass, and assign oxidation states from the semantic model — the same API and CLI contract across Ruby, TypeScript, Python, and Rust.
+---
+
+The semantic model already carries what a chemist's everyday arithmetic
+needs: element symbols with periodic-table data, reaction stoichiometry,
+isotopes, formal charges, and adducts. Three calculations build directly on
+it, with identical results in every runtime:
+
+| Tool | Question it answers | CLI | Library |
+|---|---|---|---|
+| Balance | What are the smallest integer coefficients? | `asciichem balance` | `balance` |
+| Mass | What is the molar mass / exact mass? | `asciichem mass` | `mass` |
+| Oxidation | What is the oxidation state of each atom? | `asciichem oxidation` | `oxidation` |
+
+Each failure raises a quantities error (`AsciiChem::Quantities::Error` in
+Ruby, `QuantitiesError` in TypeScript and Python,
+`asciichem::quantities::QuantitiesError` in Rust) and exits 1 on the CLI.
+
+## Balance
+
+`balance` solves the smallest positive integer stoichiometric coefficients
+over element and charge conservation by exact rational Gaussian elimination
+(nullspace of the composition matrix). It accepts explicit coefficients or
+none:
+
+```text
+C_3H_8 + O_2 -> CO_2 + H_2O
+=> C_3H_8 + 5O_2 -> 3CO_2 + 4H_2O
+```
+
+Redox reactions balance through charge conservation — the charge row joins
+the element rows in the constraint matrix:
+
+```text
+MnO_4^- + Fe^2+ + H^+ -> Mn^2+ + Fe^3+ + H_2O
+=> MnO_4^- + 5Fe^2+ + 8H^+ -> Mn^2+ + 5Fe^3+ + 4H_2O
+```
+
+Rejections name the reason rather than guessing:
+
+- no positive solution (`H_2 -> O_2`) — no conservation combination exists;
+- underdetermined (`H_2 + O_2 -> H_2O + H_2O_2`) — more than one independent
+  balance;
+- variable subscripts (`H_{x} -> H_2`) — the composition is not numeric;
+- non-reaction input — the input must carry a reaction arrow.
+
+A coefficient of 1 is omitted from the emitted text; the balanced formula
+re-parses to the same text.
+
+## Mass
+
+`mass` returns two numbers and the element composition in Hill order:
+
+- **molar mass** — from IUPAC 2021 standard atomic weights (isotope-averaged);
+- **exact mass** — monoisotopic, isotope-aware: an unlabelled atom uses the
+  element's most abundant isotope, a labelled atom (`^14C`) its nuclide
+  mass.
+
+```text
+H_2O            H_2O: 18.015 g/mol (exact 18.0106)
+^14CH_4         ^14CH_4: 16.043 g/mol (exact 18.0345)
+CuSO_4 . 5H_2O  CuSO_4 . 5H_2O: 249.677 g/mol (exact 248.9342)
+```
+
+Adducts, ions and hydrates are included (`2H_2O` counts two waters, the `5`
+of `CuSO_4 . 5H_2O` five). An element without mass data yields null masses
+(`molar_mass` / `exact_mass` null in JSON, `nil`/`None`) and a null
+`mass_fraction` rather than a fabricated value. Rounding: molar mass 4
+decimals, exact mass and mass fractions 6 decimals.
+
+## Oxidation states
+
+`oxidation` assigns a state to every atom from standard rules, then solves
+the remaining elements by charge conservation:
+
+- fixed states: F −1; alkali metals +1; alkaline-earth metals +2; Al, Sc +3;
+  Zn +2; Ag +1;
+- hydrogen: +1 with nonmetals, −1 with metals only, 0 alone;
+- oxygen: −2 unless F is present or the compound is a peroxide/superoxide
+  (`H_2O_2`, `Na_2O_2`, `O_2`), where charge conservation decides;
+- halogens: −1 when no O or F is present;
+- one unassigned element is solved exactly; several are searched over
+  bounded candidate states.
+
+```text
+H_2SO_4        H_2SO_4: H +1, O -2, S +6
+CuSO_4         CuSO_4: Cu +2, O -2, S +6
+MnO_4^-        MnO_4^-: Mn +7, O -2
+Cr_2O_7^2-     Cr_2O_7^2-: Cr +6, O -2
+H_2O_2         H_2O_2: H +1, O -1
+OF_2           OF_2: F -1, O +2
+HOF            HOF: F -1, H +1, O 0
+```
+
+Assignments that cannot be made unambiguously are rejected explicitly: a
+fractional state (`S_4O_6^2-` would need S = 5/2) and an ambiguous
+assignment (`SOCl_2`) both raise rather than pick a convention.
+
+## CLI
+
+The three subcommands share the source flags (`-i` source text or `-f`
+file; `-i -` reads stdin) and `--json`:
+
+```sh
+asciichem balance -i "C_3H_8 + O_2 -> CO_2 + H_2O"
+asciichem balance -i "H_2 + O_2 -> H_2O" --json
+asciichem mass -i "H_2O"
+asciichem mass -i "H_2O" --json
+asciichem oxidation -i "H_2SO_4"
+asciichem oxidation -i "H_2SO_4" --json
+```
+
+JSON payloads:
+
+```json
+// balance
+{
+  "balanced": "2H_2 + O_2 -> 2H_2O",
+  "reactants": [{ "formula": "H_2", "coefficient": 2 },
+                { "formula": "O_2", "coefficient": 1 }],
+  "products": [{ "formula": "H_2O", "coefficient": 2 }]
+}
+
+// mass
+{
+  "formula": "H_2O",
+  "molar_mass": 18.015,
+  "exact_mass": 18.010565,
+  "composition": [{ "element": "H", "count": 2, "mass_fraction": 0.111907 },
+                  { "element": "O", "count": 1, "mass_fraction": 0.888093 }]
+}
+
+// oxidation
+{
+  "formula": "H_2SO_4",
+  "atoms": [{ "index": 0, "element": "H", "oxidation_state": 1 },
+            { "index": 1, "element": "S", "oxidation_state": 6 },
+            { "index": 2, "element": "O", "oxidation_state": -2 }],
+  "by_element": [{ "element": "H", "oxidation_state": 1 },
+                 { "element": "O", "oxidation_state": -2 },
+                 { "element": "S", "oxidation_state": 6 }]
+}
+```
+
+Errors print `Quantities error: <reason>` on stderr and exit 1 — the same
+line every runtime emits (see [CLI reference](/reference/cli/) for the full
+option set and exit codes).
+
+## API
+
+Ruby, TypeScript, and Python accept either AsciiChem source text or an
+already-parsed formula; Rust takes the parsed document (`&[Node]`).
+
+| Runtime | Entry points | Error |
+|---|---|---|
+| Ruby | `AsciiChem::Quantities.balance(input)`, `.mass(input)`, `.oxidation(input)`; `Quantities::Mass.format`, `Quantities::Oxidation.format` | `AsciiChem::Quantities::Error` |
+| TypeScript | `balance(input)`, `mass(input)`, `oxidation(input)`, `formatMass`, `formatOxidation` from `asciichem` | `QuantitiesError` |
+| Python | `asciichem.balance(input)`, `mass(input)`, `oxidation(input)`, `format_mass`, `format_oxidation` | `QuantitiesError` |
+| Rust | `asciichem::quantities::balance(&nodes)`, `mass(&nodes)`, `oxidation(&nodes)`, `format_mass`, `format_oxidation` | `QuantitiesError` |
+
+```ruby
+AsciiChem::Quantities.balance("C_3H_8 + O_2 -> CO_2 + H_2O").to_text
+# => "C_3H_8 + 5O_2 -> 3CO_2 + 4H_2O"
+AsciiChem::Quantities.mass("H_2O")
+# => MassResult(formula: "H_2O", molar_mass: 18.015, exact_mass: 18.010565, ...)
+AsciiChem::Quantities::Oxidation.format(AsciiChem::Quantities.oxidation("H_2SO_4"))
+# => "H_2SO_4: H +1, O -2, S +6"
+```
+
+```ts
+balance("C_3H_8 + O_2 -> CO_2 + H_2O").toText(); // "C_3H_8 + 5O_2 -> 3CO_2 + 4H_2O"
+mass("H_2O");                                    // { formula, molarMass, exactMass, composition }
+formatOxidation(oxidation("H_2SO_4"));           // "H_2SO_4: H +1, O -2, S +6"
+```
+
+```python
+from asciichem import balance, mass, oxidation
+from asciichem.text import render
+
+render(balance("C_3H_8 + O_2 -> CO_2 + H_2O"))  # "C_3H_8 + 5O_2 -> 3CO_2 + 4H_2O"
+mass("H_2O").molar_mass                          # 18.015
+```
+
+```rust
+let nodes = asciichem::parse_nodes("H_2O")?;
+let result = asciichem::quantities::mass(&nodes)?;
+asciichem::quantities::format_mass(&result); // "H_2O: 18.015 g/mol (exact 18.0106)"
+```
+
+The CLI results are pinned by shared corpus fixtures
+(`cli/balance-*`, `cli/mass-*`, `cli/oxidation-*`) that every
+implementation runs in CI, so the four runtimes agree on text, JSON, and
+error behaviour.
