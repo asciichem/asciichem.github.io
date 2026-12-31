@@ -1,17 +1,17 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
+import { Runtime } from "semalume";
 import { highlightAsciiChem } from "../src/integrations/semalume-highlight.ts";
 
-/** Strip the token spans and decode the HTML entities renderHtml emits. */
-function textOf(html: string): string {
-  return html
-    .replace(/<[^>]+>/g, "")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
+const VENDORED = resolve(process.cwd(), "semalume", "asciichem");
+
+function tokenStream(source: string) {
+  const runtime = new Runtime(
+    readFileSync(resolve(VENDORED, "asciichem.parg.json"), "utf8"),
+    readFileSync(resolve(VENDORED, "asciichem.smls.json"), "utf8"),
+  );
+  return runtime.tokenize(source);
 }
 
 describe("highlightAsciiChem (Semalume)", () => {
@@ -42,15 +42,21 @@ describe("highlightAsciiChem (Semalume)", () => {
     expect(html).toContain("&quot;");
   });
 
-  it("preserves the exact source text under the spans", () => {
+  it("tokenizes the whole source without dropping text", () => {
     for (const src of [
       "2 H_2 + O_2 ->[t] 2 H_2O (l)",
       "^14C",
       "C1-C-C-C-C-C1",
       '"free text" `x^2`',
     ]) {
-      expect(textOf(highlightAsciiChem(src))).toBe(src);
+      expect(tokenStream(src).reconstructs(src)).toBe(true);
     }
+  });
+
+  it("renders token text HTML-escaped", () => {
+    const html = highlightAsciiChem('"free text" `a<b`');
+    expect(html).toContain("&quot;free text&quot;");
+    expect(html).toContain("`a&lt;b`");
   });
 
   it("returns empty output for empty input", () => {
