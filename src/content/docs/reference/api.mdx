@@ -14,7 +14,11 @@ formula = AsciiChem.parse("2H_2 + O_2 -> 2H_2O")
 
 # Every input grammar lands in the same model:
 AsciiChem.parse_smiles("CC(=O)OC1=CC=CC=C1C(=O)O")  # aspirin
+AsciiChem.parse_reaction_smiles("CCO>O>C=O")        # reaction SMILES → Reaction
+AsciiChem.parse_smarts("CC(=O)O")                   # SMILES-compatible SMARTS subset
 AsciiChem.parse_molfile(molfile_text)                # V2000, coordinates preserved
+AsciiChem.parse_sdf(sdf_text)                        # multi-record → [Formula, ...]
+AsciiChem.parse_xyz(xyz_text)                        # → [Formula, ...] (x2/y2/z2)
 AsciiChem::Cml.parse(cml_xml)                        # CML in, AsciiChem out
 ```
 
@@ -25,6 +29,8 @@ Every `Model::Node` provides output shortcuts:
 ```ruby
 formula.to_text        # canonical AsciiChem text
 formula.to_mathml      # MathML XML
+formula.to_omml        # OMML for embedded math (Plurimath-backed)
+formula.to_jats        # JATS-compatible inline XML fragment
 formula.to_html        # inline HTML
 formula.to_latex       # LaTeX (mhchem \ce{})
 formula.to_svg         # linear SVG wrapper
@@ -33,6 +39,14 @@ formula.to_cml         # CML XML string
 formula.to_model_json  # asciichem-model v1 wire JSON
 formula.to_smiles      # canonical SMILES (molecules)
 mol.to_molfile         # V2000 molfile (molecules)
+```
+
+The structure-interchange writers are module functions:
+
+```ruby
+AsciiChem.write_reaction_smiles(reaction)   # reaction SMILES
+AsciiChem.write_sdf(records)                # SDF records ($$$$-terminated)
+AsciiChem.write_xyz(records, comment: nil)  # canonical XYZ records
 ```
 
 ## Molecule convenience methods (v0.12+)
@@ -90,24 +104,26 @@ crosses into the engine are on [Local identity](/reference/identity/).
 
 ```ruby
 AsciiChem::Formatter[:mathml]  # => AsciiChem::Formatter::Mathml
+AsciiChem::Formatter[:omml]    # => AsciiChem::Formatter::Omml
+AsciiChem::Formatter[:jats]    # => AsciiChem::Formatter::Jats
 AsciiChem::Formatter.render(:html, formula)
 ```
 
 ## Resolution (v0.25+)
 
 Identifiers become substance records with per-identifier provenance.
-Every shipped source — PubChem, OPSIN, and CAS Common Chemistry — is
-registered **and on by default** (Common Chemistry is CC BY-NC 4.0,
-default-on per the maintainer decision of 2026-11-11); limit the set
-explicitly when your use requires it:
+Every shipped source — PubChem, OPSIN, CAS Common Chemistry, Wikidata,
+ChEBI, and ChEMBL — is registered **and on by default**; Common
+Chemistry is CC BY-NC 4.0 and ChEMBL CC BY-SA 3.0, so limit the set
+explicitly when your use must stay NC/SA-free:
 
 ```ruby
 # one record per answering source (nil dropped); first wins for #resolve
 AsciiChem::Resolver.resolve(value: "50-78-2", convention: "cas")
 AsciiChem::Resolver.resolve_all(value: "50-78-2", convention: "cas")
-# => [#<AsciiChem::Resolver::Substance ...>, ...]   (PubChem + Common Chemistry)
+# => [#<AsciiChem::Resolver::Substance ...>, ...]   (every answering source)
 
-# limit the set (NC-free resolution)
+# limit the set (NC/SA-free resolution)
 AsciiChem::Resolver.resolve_all(value: "50-78-2", convention: "cas",
                                 sources: [:pubchem, :opsin])
 
@@ -117,18 +133,28 @@ AsciiChem::Resolver.resolve!(value: "50-78-2", convention: "cas")
 
 Source conventions: PubChem answers `name`, `cas`, `pubchem-cid`,
 `inchikey`, `inchi`, `smiles`, and `canonical-smiles`; OPSIN answers
-`iupac-name`; Common Chemistry answers `cas`. Results cache in your
+`iupac-name`; Common Chemistry answers `cas`; Wikidata and ChEBI answer
+`name`, `cas`, `inchi`, `inchikey`, `smiles`, and `canonical-smiles`;
+ChEMBL answers `name`, `inchi`, `inchikey`, `smiles`, and
+`canonical-smiles` and records its `chembl` id, Wikidata its
+`wikidata-qid`, ChEBI its `chebi` accession. Results cache in your
 user cache directory (7-day TTL; `refresh: true` bypasses).
 
 ## Citation (v0.25+)
 
 Resolution produces a substance record with provenance; the citation
 builder turns that record into a Relaton `dataset`-type bibitem — one
-per (substance, source):
+per (substance, source) — or a BibTeX, CSL-JSON, or RIS entry:
 
 ```ruby
 substance = AsciiChem::Resolver.resolve(value: "50-78-2", convention: "cas")
 AsciiChem::Citation.to_xml(substance)   # <bibitem type="dataset"> XML
+
+# #349 format writers:
+AsciiChem::Citation.to_bibtex(substance)        # @misc{InChIKey, ...}
+AsciiChem::Citation.to_csl_json(substance)      # CSL-JSON dataset item
+AsciiChem::Citation.to_ris(substance)           # TY  - DATA ... ER  -
+AsciiChem::Citation.write(substance, "bibtex")  # relaton | bibtex | csl | ris
 
 # The @cite annotation, from the parse tree:
 molecule = AsciiChem.parse('H_2O @name("aspirin") @cite("pubchem")').nodes.first
@@ -136,8 +162,8 @@ AsciiChem::Citation.for_molecule(molecule)
 # => [["pubchem", #<Relaton::BibliographicItem ...>]]
 ```
 
-The bibitem shape, per-source fields, and the licensing story are on
-[Citing substances](/guides/citing-substances/).
+The bibitem shape, per-source fields, format samples, and the
+licensing story are on [Citing substances](/guides/citing-substances/).
 
 ## Ractors
 

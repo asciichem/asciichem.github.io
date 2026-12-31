@@ -44,10 +44,9 @@ mechanism{
 ## Electron-flow markers
 
 A step value may carry the electron-flow arrows drawn for it:
-`| flow: SOURCE > TARGET` clauses, semicolon-separated. The marker
-names what the arrow starts at (a bond or species) and where it
-points — verbatim names, because atom-level binding needs references
-the mechanism text does not yet carry.
+`| flow: SOURCE > TARGET` clauses, semicolon-separated. An endpoint is
+either a verbatim name (a bond or species) or an atom-map reference
+`:N` (see [Atom-mapped flows](#atom-mapped-flows) below).
 
 ```asciichem
 mechanism{
@@ -60,6 +59,55 @@ Flows are model data (`Mechanism::Flow`), carried by the step graph
 and the wire form, and re-emitted in canonical text. An unknown
 clause kind or a malformed arrow raises `ParseError` — never a
 silent drop.
+
+## Atom-mapped flows
+
+A flow endpoint may name an atom map directly: `:N` references the
+atom carrying `@map(N)` on that step (the same id SMILES writes as
+`[C:1]`). That binds the electron-flow arrow to the mapped atom for
+reaction-centre validation:
+
+```asciichem
+mechanism{
+  s1: C@map(1)-Br@map(2) + O@map(3) -> C@map(1)-O@map(3) + Br@map(2) | flow: :2 > :3
+}
+```
+
+- Mapped and plain endpoints can mix (`flow: C-Br > :1`); plain flows
+  keep their existing verbatim meaning.
+- The model stores the canonical endpoint text (`source` / `target`
+  keep `:N`) plus the map digits (`source_map` / `target_map`). The
+  wire form adds `sourceAtomMap` / `targetAtomMap` only when that
+  endpoint is mapped; plain flows omit both keys. CML round-trips the
+  mechanism through its mechanism text carrier.
+- See [Atom maps](/syntax/atoms/#atom-maps/) for the `@map(N)` atom
+  annotation and the SMILES `[C:1]` interchange.
+
+### Reaction-centre validation (`mechanism_flow`)
+
+The `mechanism_flow` linter check validates mapped flows against the
+step's reaction by comparing the mapped atoms' bond-order sums across
+reactants and products:
+
+- `unmapped-flow` (error) — a mapped source atom is absent from the
+  reactants, or a mapped target atom is absent from the products.
+- `flow-source-not-broken` (error) — the mapped source atom's
+  bond-order sum did not decrease across the step (it lost no
+  bond/electron pair).
+- `flow-target-not-formed` (error) — the mapped target atom's
+  bond-order sum did not increase across the step.
+- `unmapped-flow` (warning) — an endpoint is plain verbatim text with
+  no atom map, so it cannot be checked. Plain-text flows stay opaque:
+  a warning, never an error.
+
+A clean mapped mechanism lints silent. Pointing the source at an atom
+that keeps its bonds reports the reaction-centre error:
+
+```text
+error: flow-source-not-broken: step "s1" atom map :1 keeps its bonds (bond order 1 -> 1)
+```
+
+See [Linter reference](/reference/linter/) for the full check list.
 
 ## Validation (v0.18+)
 

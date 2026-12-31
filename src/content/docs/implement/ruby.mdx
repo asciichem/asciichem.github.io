@@ -41,15 +41,15 @@ Parse / reject · L0 emission · L1 text · **L2 MathML** · SMILES · molfile �
 
 The gem carries the long tail of features that make the contract concrete, on the same parse engine as every other runtime:
 
-- **All formatters** — MathML, Text (the canonicaliser), HTML, LaTeX, SVG (typographic), StructuralSvg (2D layout), CML via the chemicalml gem, SMILES and molfile writers, and the canonical wire JSON.
+- **All formatters** — MathML, OMML (embedded math through Plurimath), JATS-compatible inline markup, Text (the canonicaliser), HTML, LaTeX, SVG (typographic), StructuralSvg (2D layout), CML via the chemicalml gem, SMILES, reaction SMILES, molfile, SDF and XYZ writers, and the canonical wire JSON.
 - **The one parse engine** — the gem parses on the PARG artifact engine: parsanol runs the checksummed artifact the Rust crate embeds, the TypeScript wasm engine consumes, and the Python engine loads. The legacy engines are gone (0.31.16, [asciichem-ruby#161](https://github.com/asciichem/asciichem-ruby/pull/161)): the parslet parser and transform, the engine selector, the `--engine` flag, and the parslet gem dependency are deleted — there is no engine left to select.
 
   ```ruby
   AsciiChem.parse("H_2O")  # parsed by parsanol over the PARG artifact
   ```
 
-- **Citations** — `AsciiChem::Citation.to_xml(substance)` emits a dataset-type Relaton bibitem per resolved source. CLI: `asciichem cite --cas 50-78-2`. See [Citing substances](/guides/citing-substances/).
-- **Resolution** — `AsciiChem::Resolver` resolves identifiers into substance records against PubChem, OPSIN, and CAS Common Chemistry (all on by default; `sources:` limits the set; `resolve!` cross-checks InChIKeys). See [Structures and resolution](/guides/structures-and-resolution/).
+- **Citations** — `AsciiChem::Citation.to_xml(substance)` emits a dataset-type Relaton bibitem per resolved source; `to_bibtex`, `to_csl_json`, and `to_ris` write the other citation formats. CLI: `asciichem cite --cas 50-78-2 --format bibtex`. See [Citing substances](/guides/citing-substances/).
+- **Resolution** — `AsciiChem::Resolver` resolves identifiers into substance records against PubChem, OPSIN, CAS Common Chemistry, Wikidata, ChEBI, and ChEMBL (all on by default; `sources:` limits the set; `resolve!` cross-checks InChIKeys). See [Structures and resolution](/guides/structures-and-resolution/).
 - **InChI identity** — opt-in engines: the IUPAC `inchi-1` binary (`BinaryEngine`) or the native Rust engine (`NativeEngine` — `gem install chemomer` bundles it, or point `CHEMOMER_LIB` at a built cdylib), plus RInChI for reactions and the `IdentityCrossCheck` linter. CLI: `asciichem identity -i ...`. See [Local identity](/reference/identity/).
 - **Beyond formulas** — crystals, spectra, computational results, Z-matrices, reaction mechanisms all parse into the semantic model and round-trip.
 - **Ractors** — the gem runs in worker Ractors: `AsciiChem.warm_for_ractors!` on the main Ractor publishes the global content and resolves every lazy load (Ruby 3.3 forbids autoload in a worker), then a worker parses and renders on its own — text formats, embedded math, CML, the wire form, SMILES, the molfile round-trip, the linter, resolver and citation over a recorded transport or the cache, the RInChI text edges, and the structural SVG, the laid molfile writer and the InChI identity pipe (the `elkrb` floor, 2.0.3, has the shareable layout registry — claricle/elkrb#119). The boundary is a Context architecture: global read-only content is shared through `AsciiChem::Global`, everything else is per-Ractor `AsciiChem::Context`; see the [API reference](/reference/api/#ractors).

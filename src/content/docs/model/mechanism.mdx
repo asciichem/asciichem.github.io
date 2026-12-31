@@ -18,15 +18,25 @@ A reaction mechanism: ordered steps with optional spectator ions.
 Mechanism::Step = Struct.new(:label, :reaction, :flows,
                              keyword_init: true)
 Mechanism::Flow = Struct.new(:source, :target,
+                             :source_map, :target_map,
                              keyword_init: true)
 ```
 
 `reaction` is the step's reaction text (the round-trip source);
 `flows` are the electron-flow markers written on the step
-(`| flow: SOURCE > TARGET`, semicolon-separated) — verbatim source
-and target names, and part of the wire form (`steps[].flows`).
+(`| flow: SOURCE > TARGET`, semicolon-separated) — part of the wire
+form (`steps[].flows`). An endpoint is either a verbatim name or an
+atom-map reference `:N`: `source` / `target` always carry the canonical
+endpoint text (`:N` or the verbatim string), while `source_map` /
+`target_map` carry the map digits when the endpoint is a map reference.
+The wire form maps those to `sourceAtomMap` / `targetAtomMap`, emitted
+only for mapped endpoints; plain flows omit both keys. CML round-trips
+through the mechanism text carrier.
 
-See [Reaction mechanisms syntax](/syntax/mechanism/) for input format.
+See [Reaction mechanisms syntax](/syntax/mechanism/) for input format,
+[Atom-mapped flows](/syntax/mechanism/#atom-mapped-flows/) for `:N`
+endpoints, and the `mechanism_flow` check on the
+[Linter reference](/reference/linter/).
 
 ## Step graph
 

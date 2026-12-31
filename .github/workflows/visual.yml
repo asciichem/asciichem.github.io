@@ -24,6 +24,23 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      # The build renders ```asciichem examples through the reference
+      # implementation, so the build uses the current grammar (the npm
+      # package's bundled CLI lags the reference grammar).
+      - name: Checkout asciichem-ruby
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: asciichem/asciichem-ruby
+          path: .asciichem-ruby
+      - name: Install asciichem gem
+        working-directory: .asciichem-ruby
+        run: |
+          bundle install --jobs 4 --no-cache
+          bundle exec rake install
       - run: npm ci
       - run: npm run build
       - run: npm run check:conformance

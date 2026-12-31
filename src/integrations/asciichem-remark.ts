@@ -52,12 +52,20 @@ interface Cli {
 
 // Prefer the sibling reference implementation (../asciichem-ruby) so
 // local builds render with the sibling's current code — unreleased
-// syntax shows up immediately. CI installs the gem from the same repo
-// and resolves it on PATH.
+// syntax shows up immediately. CI checks the gem out into
+// .asciichem-ruby in the workspace root; preferring that checkout keeps
+// builds on the reference grammar instead of an older npm CLI on PATH.
+// When neither exists, fall back to `asciichem` on PATH.
 function resolveCli(): Cli | null {
-  const sibling = resolve(process.cwd(), "..", "asciichem-ruby");
-  const siblingExe = join(sibling, "exe", "asciichem");
-  if (existsSync(siblingExe)) {
+  const candidates = [
+    resolve(process.cwd(), "..", "asciichem-ruby"),
+    resolve(process.cwd(), ".asciichem-ruby"),
+  ];
+  for (const sibling of candidates) {
+    const siblingExe = join(sibling, "exe", "asciichem");
+    if (!existsSync(siblingExe)) {
+      continue;
+    }
     try {
       execFileSync("bundle", ["exec", "./exe/asciichem", "version"], {
         cwd: sibling,
@@ -66,7 +74,7 @@ function resolveCli(): Cli | null {
       });
       return { cmd: "bundle", args: ["exec", "./exe/asciichem"], cwd: sibling };
     } catch {
-      // sibling exists but is not bundled — fall through to PATH
+      // sibling exists but is not bundled — try the next candidate
     }
   }
   try {

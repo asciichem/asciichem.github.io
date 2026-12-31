@@ -164,6 +164,29 @@ A <=>[Fe][T] B -> C
 
 Multi-step chains promote to a single `ReactionCascade`.
 
+## Electrochemistry
+
+| Construct | Syntax | Example | Notes |
+|-----------|--------|---------|-------|
+| Free electron | `e^-`, `e^+`, optional coefficient | `e^-`, `2e^-` | Charge superscript required; bare `e` rejects |
+| Half-reaction | electron as a reaction term | `Fe^3+ + e^- -> Fe^2+` | Ordinary reaction; charge balance counts electrons |
+| Electrochemical cell | phase boundary `\|`, salt bridge `\|\|` | `Zn(s) \| Zn^2+(aq) \|\| Cu^2+(aq) \| Cu(s)` | Two half-cells, each a `\|`-separated species list |
+
+```asciichem
+e^-
+2e^-
+Fe^3+ + e^- -> Fe^2+
+Cu^2+ + 2e^- -> Cu(s)
+Zn(s) | Zn^2+(aq) || Cu^2+(aq) | Cu(s)
+```
+
+The salt bridge `||` joins two half-cells; `|` separates species inside
+one half-cell (electrode beside electrolyte). Whitespace around the
+separators is optional and canonicalises to one space. A single
+half-cell, a bare `||`, and a dangling `||` reject. Full syntax on
+[Atoms](/syntax/atoms/#the-free-electron/) and
+[Reactions](/syntax/reactions/#electrochemical-cell-notation/).
+
 ## Electron configurations
 
 Two or more `orbital^occupancy` pairs:
@@ -198,11 +221,13 @@ chain and round-trip:
 | Name | `H_2O @name("Water")` | Substance name |
 | Identifier | `C @cas("74-82-8")` | `@cas`/`@inchi`/`@inchikey`/`@smiles`/`@iupac`/`@cid` |
 | Cite | `... @cite("pubchem")` | The resolver source to cite from |
+| Atom map | `C@map(1)` | Reaction atom-map id (`atomMap` in the wire form) |
 | Property | `H_2O @mw("18.015")` | Any unknown key becomes a property |
 
 ```asciichem
 CC(=O)OC1=CC=CC=C1C(=O)O @cas("50-78-2") @cite("pubchem")
 H_2O @name("Water")@cas("7732-18-5")
+C@map(1)-O
 ```
 
 Identifiers resolve to substance records with provenance
@@ -254,5 +279,11 @@ A radioactive glucose combustion with embedded thermodynamics.
   </Card>
   <Card title="Writing math" icon="pencil">
     Backtick-wrapped: `` `K_a = [H+][A-]/[HA]` ``
+  </Card>
+  <Card title="Writing a half-reaction" icon="pencil">
+    Electron term: `Fe^3+ + e^- -> Fe^2+`
+  </Card>
+  <Card title="Writing a cell" icon="pencil">
+    Salt bridge `||`: `Zn(s) | Zn^2+(aq) || Cu^2+(aq) | Cu(s)`
   </Card>
 </CardGrid>

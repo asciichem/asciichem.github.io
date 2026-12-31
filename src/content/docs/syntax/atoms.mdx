@@ -25,6 +25,7 @@ captures:
 | `atom_title`      | suffix (`@t("...")`) | `C@t("C1")` |
 | `x_fract`, `y_fract`, `z_fract` | suffix (`@f(x,y,z)`) | `C@f(0.5,0.25,0.75)` |
 | `ring_closures`   | suffix (digit)  | `C1`          |
+| `atom_map`        | suffix (`@map(N)`) | `C@map(1)`    |
 
 Multiple annotations chain in a fixed order:
 `C@(10,20)@R@m(2)@t("C1")@f(0.5,0.5,0.5)`.
@@ -194,3 +195,44 @@ disambiguate.
 
 The `2` in `2H_2O` is the molecule's coefficient; the `2` in `H_2` is
 the atom's subscript. Both are captured in the right place.
+
+## Atom maps
+
+An integer atom-map id attaches to an atom with the `@map(N)` suffix —
+the reaction-mapping annotation SMILES writes as `[C:1]`:
+
+```asciichem
+C@map(1)-O
+Fe^3+@map(12)
+```
+
+`Model::Atom#atom_map` carries the digit string; the wire form calls it
+`atomMap`. Atom maps identify the same atom across a reaction's
+reactants and products (SMILES `[C:1]` reads into the same field) and
+bind a mechanism's `flow: :N > :N` endpoints to atoms — see
+[Reaction mechanisms](/syntax/mechanism/#atom-mapped-flows/). The id
+must be digits: `C@map()` and `C@map(x)` reject at parse time.
+
+## The free electron
+
+`e^-` is a first-class species (grammar v0.12.0): a lone electron with
+charge `-`; `e^+` is the positive partner, and a leading coefficient
+counts electrons.
+
+```asciichem
+e^-
+e^+
+2e^-
+```
+
+The charge superscript is required: a bare `e` rejects, and a trailing
+lowercase `e` (the systematic element name `Uue`) can never split into
+an atom plus a bare electron. Only unit charge is accepted — `e^2-`
+rejects. `Model::Electron` carries `coefficient` and `charge`
+(`charge_value` is −1 or +1); electrons have no atoms, count in the
+linter's charge balance only (never element conservation), and are not
+InChI-able. The wire form carries `electron` nodes (`charge`, optional
+`coefficient`); CML carries them through the `aci:` extension.
+
+In reactions they form half-reactions; in cell notation they are
+ordinary species — see [Reactions](/syntax/reactions/#electrons-and-half-reactions/).

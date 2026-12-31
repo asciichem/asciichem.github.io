@@ -29,6 +29,8 @@ Convert AsciiChem source to an output format.
 ```sh
 asciichem convert -i "H_2O" -t mathml
 asciichem convert -i "2Na+ + SO_4^2- -> Na_2SO_4" -t cml
+asciichem convert -i '`K_c = 1`' -t omml
+asciichem convert -i "H_2O" -t jats
 asciichem convert -f input.asciichem -t html
 echo "H_2O" | asciichem convert -i - -t latex
 ```
@@ -39,8 +41,8 @@ echo "H_2O" | asciichem convert -i - -t latex
 |---|---|
 | `-i, --input` | Source text (or `-` for stdin) |
 | `-f, --file` | Read source from a file |
-| `-t, --format` | Output format: `mathml` (default), `text`, `html`, `latex`, `svg`, `structural-svg`, `model-json`, `cml`, `smiles`, `molfile`, `cif` |
-| `--from` | Input grammar: `asciichem` (default), `smiles`, `molfile`, `cif`, `jcamp` (alias `jdx`), `mhchem` |
+| `-t, --format` | Output format: `mathml` (default), `text`, `html`, `latex`, `svg`, `structural-svg`, `model-json`, `cml`, `smiles`, `molfile`, `cif`, `omml`, `jats`, `reaction-smiles`, `sdf`, `xyz` |
+| `--from` | Input grammar: `asciichem` (default), `smiles`, `reaction-smiles`, `smarts`, `molfile`, `sdf`, `xyz`, `cif`, `jcamp` (alias `jdx`), `mhchem` |
 
 Parsing runs on the one engine everywhere: parsanol over the
 checksummed PARG artifact of the grammar. The engine-selection
@@ -61,6 +63,22 @@ asciichem convert -f ethanol.mol --from molfile -t model-json
 asciichem convert -i "CC(=O)OC1=CC=CC=C1C(=O)O" --from smiles -t smiles   # canonical re-emission
 ```
 
+The structure interchange grammars and their written outputs are
+covered in [Structures and resolution](/guides/structures-and-resolution/):
+
+```sh
+asciichem convert -i "CCO>O>C=O" --from smiles -t reaction-smiles
+asciichem convert -i "CC(=O)O" --from smarts -t smiles
+asciichem convert -f records.sdf --from sdf -t smiles
+asciichem convert -f water.xyz --from xyz -t xyz
+```
+
+`--from smiles` auto-detects reaction SMILES when the source contains
+`>`; `--from reaction-smiles`, `smarts`, `sdf`, and `xyz` select the
+other grammars explicitly. Multi-record SDF and XYZ inputs emit one
+output per record, in order. `-t reaction-smiles` writes reaction
+SMILES, and `-t sdf` / `-t xyz` write the corresponding record formats.
+
 Every grammar funnels into the one semantic model, so every output
 format works regardless of input language. Molfile input may be a
 file path (multiline text via `-f`). `--from cif` imports CIF crystal
@@ -72,6 +90,13 @@ spectrum emits its stick plot — see
 [Stick-plot SVG](/syntax/spectroscopy/#stick-plot-svg). `--from mhchem`
 imports LaTeX mhchem `\ce{...}` / `\pu{...}` — see
 [mhchem import](/guides/interop/mhchem-import/).
+
+`-t omml` renders embedded math only: input without embedded math exits
+2 with a format error (`omml output needs embedded math …`) — see
+[OMML](/reference/formats/#omml). `-t jats` emits JATS-compatible inline
+markup (`<alternatives>` with MathML and an inline-graphic SVG data URI,
+`<disp-formula>` for reactions) — see
+[JATS output](/guides/interop/jats-output/).
 
 ## resolve
 
@@ -87,28 +112,40 @@ asciichem resolve --cas 50-78-2 --source common_chemistry -t smiles
 ```
 
 `--source` picks the source (`pubchem` is the default; `opsin`
-answers IUPAC names, `common_chemistry` answers CAS numbers), and
+answers IUPAC names, `common_chemistry` answers CAS numbers, and
+`wikidata`, `chebi`, `chembl` answer their registry records), and
 `-t` picks the output (`model-json`, `text`, or `smiles`). Every
 result carries per-identifier provenance including the source's
 required attribution. In the library, all shipped sources are on by
 default and resolved together — see
 [Structures and resolution](/guides/structures-and-resolution/).
 
+```sh
+asciichem resolve --cas 50-78-2 --source chebi -t text
+```
+
 ## cite
 
-Resolves an identifier and emits a dataset-type Relaton bibitem
-(XML) for the source it was resolved from — the same code path the
-Metanorma plugin uses, so a document and the command line can never
-disagree:
+Resolves an identifier and emits a dataset-type citation for the source
+it was resolved from — the same code path the Metanorma plugin uses, so
+a document and the command line can never disagree. Relaton XML is the
+default; `--format` (alias `-t`) selects `relaton`, `bibtex`, `csl`, or
+`ris`:
 
 ```sh
 asciichem cite --cas 50-78-2
 # <bibitem id="PubChemCID2244" type="dataset"> …
+
+asciichem cite --cas 50-78-2 --format bibtex
+# @misc{BSYNRYMUTXBXSQ-UHFFFAOYSA-N, …
+
+asciichem cite --cas 50-78-2 -t csl    # CSL-JSON dataset item
+asciichem cite --cas 50-78-2 -t ris    # RIS TY  - DATA record
 ```
 
 Options match `resolve` (`--cas/--name/--cid/--inchikey/--smiles`,
-`--source`, `--refresh`). One bibitem per (substance, source); the
-field-by-field shape is on
+`--source`, `--refresh`) plus `--format`/`-t`. One citation per
+(substance, source); the field-by-field shape and format samples are on
 [Citing substances](/guides/citing-substances/).
 
 ## balance
@@ -250,8 +287,8 @@ asciichem --version   # or -v
 |---|---|
 | 0 | Success (also: `lint` clean, `validate` with no invalid identifiers) |
 | 1 | Parse error; quantities error (`balance`/`mass`/`oxidation`); `lint` found errors; `roundtrip` mismatched; `validate` found an invalid identifier |
-| 2 | Unknown output format (`convert -t`) |
+| 2 | Format error: unknown output format (`convert -t`), or a format that cannot render the input (e.g. `omml` on non-math input) |
 | 3 | Resolve error (unknown source, no answer) |
-| 4 | Cite error |
+| 4 | Cite error (unknown source, no answer, unknown citation format) |
 | 5 | Identity error (including no engine configured) |
 | 6 | Parsing-engine value rejected (Rust binary only; `--engine` other than `parsanol`) |
