@@ -28,7 +28,7 @@ import { visit } from "unist-util-visit";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { escapeHtml } from "../lib/escape.ts";
+import { highlightAsciiChem } from "./semalume-highlight.ts";
 
 interface RenderCache {
   bySource: Map<string, string>;
@@ -176,7 +176,7 @@ function buildItemFromMathml(source: string, mathml: string | null): string {
   // keyboard users must be able to reach a scrollable region
   // (WCAG 2.1.1 / axe `scrollable-region-focusable`).
   return `<div class="asciichem-item">
-    <div class="asciichem-source" tabindex="0"><code class="language-asciichem">${escapeHtml(source)}</code></div>
+    <div class="asciichem-source" tabindex="0"><code class="language-asciichem">${highlightAsciiChem(source)}</code></div>
     ${render}
   </div>`;
 }

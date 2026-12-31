@@ -151,6 +151,22 @@ Mirror Primmel's structure. Key invariants:
   types extend, never modify.
 - **Single CSS entry** (`src/styles/app.css`) with Tailwind 4 `@theme`
   tokens; MECA sections (tokens, base, code, tables, a11y, diagrams).
+  The one generated companion is `src/styles/semalume-asciichem.css`
+  (scoped Semalume token colours; see the Semalume bullet below).
+- **Syntax highlighting is Semalume's.** The stack directive: math comes
+  from the Plurimath family, text/documents from Ceradoc, syntax
+  highlighting from the Semalume family — never a hand-written grammar,
+  regex highlighter, or site-local TextMate/Shiki grammar for AsciiChem.
+  `asciichem` fenced code blocks are tokenized at build time by the
+  `semalume` npm runtime over the compiled `asciichem` language package
+  vendored in `semalume/asciichem/` (provenance and regeneration in
+  `semalume/README.md`), producing `sl-*` token spans in the figure's
+  source pane. `scripts/build-semalume-css.mjs` scopes the vendored
+  theme stylesheets (light + `:root[data-theme="dark"]`) into
+  `src/styles/semalume-asciichem.css`. Refresh the vendored artifacts
+  from `semalume/grammars` / `semalume/themes` — never edit them by
+  hand. See `src/integrations/semalume-highlight.ts` and
+  `src/integrations/asciichem-remark.ts`.
 - **Zero-JS by default.** Vue islands hydrate selectively
   (`client:load`, `client:idle`, `client:visible`).
 
