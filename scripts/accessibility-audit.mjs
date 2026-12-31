@@ -19,6 +19,7 @@ const PAGES = [
   "/guides/depiction-backends/",
   "/guides/citing-substances/",
   "/guides/metanorma/",
+  "/guides/polymers-and-biologics/",
   "/guides/interop/jats-output/",
   "/playground/",
   "/syntax/atoms/",

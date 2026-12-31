@@ -1,6 +1,6 @@
 ---
 title: Output formats
-description: MathML, OMML, JATS, Text, HTML, LaTeX, SVG, StructuralSvg, CML, wire JSON, SMILES, and molfile.
+description: MathML, OMML, JATS, Text, HTML, LaTeX, SVG, StructuralSvg, CML, wire JSON, SMILES, molfile, and HELM.
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
@@ -62,6 +62,12 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
     for all constructs (v0.9-v0.11); aci: extension namespace as
     backwards-compat fallback.
   </Card>
+  <Card title="Polymers and biologics" icon="seti:default">
+    `polymer`, `peptide`, and `nucleic` nodes render as repeat-unit
+    bracket notation `[ … ]_n` and sequence rows in MathML, HTML,
+    LaTeX, SVG, and JATS; CML and the wire JSON carry all three. See
+    [Polymers and biologics](/guides/polymers-and-biologics/).
+  </Card>
 </CardGrid>
 
 ## Usage
@@ -83,6 +89,12 @@ formula.to_smiles   # canonical SMILES (molecules)
 mol.to_molfile      # V2000 molfile (molecules)
 ```
 
+Polymer, peptide, and nucleic-acid nodes travel through the same model
+shortcuts (`to_text`, `to_mathml`, `to_html`, `to_latex`, `to_svg`,
+`to_structural_svg`, `to_jats`, `to_cml`, `to_model_json`); HELM is an
+egress edge through `AsciiChem::Helm.write(formula)`. See
+[Polymers and biologics](/guides/polymers-and-biologics/#renderers).
+
 ## CLI
 
 ```sh
@@ -96,12 +108,42 @@ asciichem convert -i "CCO" --from smiles -t structural-svg
 asciichem convert -i "CCO" --from smiles -t model-json
 asciichem convert -i "CCO" --from smiles -t smiles
 asciichem convert -f ethanol.mol --from molfile -t molfile
+asciichem convert -i 'polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}' -t mathml
+asciichem convert -i 'peptide(direction=N->C){Ala-Gly}' -t jats
+asciichem convert -i 'PEPTIDE1{His.Ser.Gln}$$$$V2.0' --from helm -t text
+asciichem convert -i 'nucleic[DNA](direction=5->3){A-G-C-T}' -t helm
 ```
 
 The full option set is on the [CLI reference](/reference/cli/) page.
 Structure interchange grammars (`smiles`, `reaction-smiles`, `smarts`,
 `molfile`, `sdf`, `xyz`) and their written outputs are covered in
 [Structures and resolution](/guides/structures-and-resolution/).
+
+## Polymers and biologics
+
+The `polymer`, `peptide`, and `nucleic` nodes render through every
+output format:
+
+- **MathML / HTML / LaTeX / SVG** — polymers render as repeat-unit
+  bracket notation `[ … ]_n` with blocks joined by `·` (HTML
+  `&middot;`, LaTeX `\cdot `); peptides and nucleic acids render as
+  sequence rows in chemical order (N→C, 5'→3') with terminal caps and
+  canonical residue/base labels. The StructuralSvg renderer falls back
+  to the linear SVG for all three.
+- **JATS** — the same MathML plus the inline-graphic SVG inside
+  `<alternatives>`, like every other construct.
+- **CML** — `<aci:polymer>`, `<aci:peptide>`, and `<aci:nucleic-acid>`
+  top-level extension elements carry the canonical text (the native
+  `<polymer>` mapping waits on the chemicalml gem). See
+  [CML round-trip](/reference/cml/).
+- **Model JSON** — the v1 `polymer`, `peptide`, and `nucleic-acid`
+  node types round-trip losslessly.
+- **HELM** — `-t helm` emits canonical HELM for a single peptide or
+  nucleic-acid node, and `--from helm` ingests the minimal HELM subset.
+
+The full syntax, parameter set, renderer details, linter checks, and
+identity posture are on
+[Polymers and biologics](/guides/polymers-and-biologics/).
 
 ## OMML
 

@@ -1,0 +1,461 @@
+---
+title: Polymers and biologics
+description: Repeat-unit polymers, block copolymers, peptide and nucleic-acid sequences — syntax, parameters, canonical text, renderers, linter checks, identity posture, and the HELM exchange edge.
+---
+
+AsciiChem represents three classes of macromolecule with their own
+keywords: `polymer` for repeat-unit chains, `peptide` for amino-acid
+sequences, and `nucleic` for DNA and RNA sequences. They follow the
+same `keyword[Name](params){body}` shape as the other beyond-formulas
+constructs ([Crystallography](/syntax/crystallography/),
+[Spectroscopy](/syntax/spectroscopy/),
+[Reaction mechanisms](/syntax/mechanism/)), round-trip through
+canonical text, and ride the v1 wire form (`polymer`, `peptide`,
+`nucleic-acid` schemas).
+
+```asciichem
+polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}
+polymer[PEG](n=45,head=CH_3,tail=OH){CH_2-CH_2-O}
+peptide[d-Ala-d-Ala](direction=N->C,N=H,C=OH){D-Ala-D-Ala}
+nucleic[DNA](direction=5->3){A-G-C-T}
+```
+
+The syntax and the residue/base vocabularies follow IUPAC
+recommendations (see [References](#references)).
+
+## Polymers
+
+### Repeat units
+
+```text
+polymer[<name>](<params>){<repeat-unit>}
+```
+
+- `polymer` is the keyword; `[name]` (e.g. `PE`, `PEG`, `PVC`) and
+  `(params)` are optional; the `{repeat-unit}` body is required and
+  must be non-empty.
+- The repeat unit is an ordinary AsciiChem molecular fragment — atoms,
+  subscripts, bonds, groups: `CH_2-CH_2`, `CH_2-CH(Cl)`,
+  `CH_2-CH_2-O`, `(CH_2)_2`.
+- Parameters are `key=value` pairs. An unknown key, a missing `=`, or
+  an empty value is a `ParseError` naming the key (the allowed keys
+  are `n, head, tail, dispersity, tacticity, type, ratio`).
+
+| Parameter | Meaning | Example |
+|---|---|---|
+| `n` | Degree of polymerization: a positive integer or `unknown` | `n=1000`, `n=unknown` |
+| `head`, `tail` | End-group fragments (conventionally `H`; no default is synthesized) | `head=H`, `tail=CH_3`, `tail=OH` |
+| `dispersity` | Molar-mass dispersity (free-text metadata) | `dispersity=1.1` |
+| `tacticity` | Stereochemical placement (`isotactic`, `syndiotactic`, `atactic`) | `tacticity=atactic` |
+| `type` | Copolymer connectivity class (`alternating`, `statistical`, `graft`, …) | `type=block` |
+| `ratio` | Block or monomer ratio | `ratio=1:1` |
+
+The parser validates the key set and stores the authored values; the
+`polymer_count` linter check judges `n` and block counts (see
+[Linter](#linter)). Only the authored keys are kept — canonical text
+never synthesizes defaults.
+
+```asciichem
+polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}
+polymer[PEG](n=45,head=CH_3,tail=OH){CH_2-CH_2-O}
+polymer[PVC](n=800){CH_2-CH(Cl)}
+polymer[PE](n=unknown){CH_2-CH_2}
+polymer[P](n=10,head=H,tail=OH,dispersity=1.1,tacticity=atactic,type=block,ratio=1:1){CH_2-CH_2}
+```
+
+### Block copolymers
+
+Copolymers and block copolymers are lists of named blocks joined by the
+adduct ` . ` connective at brace depth 0:
+
+```text
+polymer[PS-b-PMMA](n=2){
+  block[PS](n=100){CH_2-CH(C_6H_5)} . block[PMMA](n=200){CH_2-C(CH_3)(CO_2CH_3)}
+}
+```
+
+- `block[<name>](n=<count>){<repeat-unit>}` — the block name and its
+  `(n=...)` count are optional; a block accepts `n` as its only
+  parameter key (any other key is a `ParseError`).
+- The outer node's `n=` or `ratio=` records the total degree of
+  polymerization / block ratio; `type=` records the connectivity class
+  (`alternating`, `statistical`, `graft`) without changing the
+  repeat-unit model.
+- An empty block, a malformed block, or a malformed block body is a
+  `ParseError`. Nested braces inside a repeat unit never split a block.
+
+The canonical one-line form of the block copolymer above:
+
+```asciichem
+polymer[PS-b-PMMA](n=2){block[PS](n=100){CH_2-CH(C_6H_5)} . block[PMMA](n=200){CH_2-C(CH_3)(CO_2CH_3)}}
+```
+
+A single named block is valid too:
+
+```asciichem
+polymer[PE](n=3){block[PS](n=100){CH_2-CH_2}}
+```
+
+## Peptides
+
+```text
+peptide[<name>](direction=N->C,N=<cap>,C=<cap>){<residue>-<residue>-...}
+```
+
+- `direction` is `N->C` (the default) or `C->N`. The model keeps the
+  authored residue order; renderers typeset the chemical N→C order — a
+  `C->N` spelling reverses it. The `direction` parameter is always
+  emitted in canonical text.
+- Residues are the 20 standard three-letter IUPAC amino-acid codes
+  (`Ala`, `Arg`, `Asn`, `Asp`, `Cys`, `Gln`, `Glu`, `Gly`, `His`,
+  `Ile`, `Leu`, `Lys`, `Met`, `Phe`, `Pro`, `Ser`, `Thr`, `Trp`,
+  `Tyr`, `Val`) plus `Sec` and `Pyl`, separated by `-`. One-letter
+  codes and lowercase spellings are rejected, naming the token.
+- Modifications are per-residue prefixes `D-`, `L-`, `Ac-`, `Boc-`,
+  `Fmoc-` (`D-Ala`, `Ac-Ala`) or suffixes `-NH2`, `-OH` (`Ala-NH2`).
+  A residue carries at most one modification; a standalone modifier
+  with no residue is a `ParseError`.
+- Parameters are `direction`, `N`, and `C` (the N- and C-terminal caps,
+  conventionally `H` / `OH`). Unknown keys, unknown directions, empty
+  bodies, and empty residue tokens are `ParseError`s.
+
+```asciichem
+peptide[glucagon](direction=N->C){His-Ser-Gln-Gly-Thr-Phe-Thr-Ser-Asp-Tyr-Ser-Lys-Tyr-Leu-Asp-Ser-Arg-Arg-Ala-Gln-Asp-Phe-Val-Gln-Trp-Leu-Met-Asn-Thr}
+peptide[d-Ala-d-Ala](direction=N->C,N=H,C=OH){D-Ala-D-Ala}
+peptide(direction=N->C){Ac-Ala-Gly-Ala-NH2}
+peptide(direction=C->N){Ala-Gly}
+```
+
+The last example is written C→N; its renderers typeset the N→C order
+(`Gly-Ala`). Terminal caps render as end tokens around the sequence.
+
+## Nucleic acids
+
+```text
+nucleic[<name>](direction=5->3,N=<cap>,C=<cap>){<base>-<base>-...}
+```
+
+- `direction` is `5->3` (the default) or `3->5`. The model keeps the
+  authored base order; renderers typeset the chemical 5'→3' order — a
+  `3->5` spelling reverses it. The `direction` parameter is always
+  emitted in canonical text.
+- The alphabet is `A C G T` for DNA and `A C G U` for RNA. Mixed
+  alphabets reject with a `ParseError` naming the base and the
+  accepted alphabet (`T` in RNA, `U` in DNA); unknown tokens, lowercase
+  bases, and empty modifications are also `ParseError`s.
+- The `kind` (DNA or RNA) is inferred from the name when it declares
+  one (`siRNA` → RNA, `DNA` → DNA, case-insensitive); otherwise from
+  the bases (`T` → DNA, `U` → RNA), defaulting to DNA when ambiguous.
+  The name overrides base inference. In the wire form `kind` is always
+  explicit.
+- Base modifications are parenthesised after the base —
+  `C(m6A)`, `5mC` — and the authored modifier is kept (surrounding
+  whitespace is trimmed).
+- Parameters are `direction`, `N`, and `C`; unknown keys and unknown
+  directions are `ParseError`s.
+
+```asciichem
+nucleic[DNA](direction=5->3){A-G-C-T}
+nucleic[RNA](direction=5->3,N=OH,C=OH){A-U-G-C}
+nucleic[siRNA](direction=5->3){A-U-G-C(m6A)-A}
+nucleic(direction=3->5){A-U-G}
+```
+
+The last example is written 3'→5'; its renderers typeset 5'→3'
+(`G-U-A`).
+
+## Canonical text
+
+The Text formatter is the canonicaliser: `parse(s).to_text == s` for
+every canonical `s`.
+
+- **Polymer** — parameters emit in the canonical order `n, head, tail,
+  dispersity, tacticity, type, ratio`, emitted only when authored;
+  `[name]` and `(params)` are omitted when absent; body whitespace is
+  normalised and a multi-line block list collapses to one line.
+- **Peptide** — parameters emit in the order `direction, N, C` with
+  `direction` always present; residues keep the authored order and
+  canonical labels (`D-Ala` for prefix modifiers, `Ala-NH2` for
+  suffixes); whitespace around separators is normalised.
+- **Nucleic acid** — parameters emit in the order `direction, N, C`
+  with `direction` always present; bases keep the authored order and
+  canonical labels (`C(m6A)`); whitespace around separators and inside
+  a modification is normalised.
+
+```ruby
+AsciiChem.parse("polymer[PEG](tail=OH,n=45,head=CH_3){CH_2-CH_2-O}").to_text
+# => "polymer[PEG](n=45,head=CH_3,tail=OH){CH_2-CH_2-O}"
+AsciiChem.parse("nucleic{A-G-C-T}").to_text
+# => "nucleic(direction=5->3){A-G-C-T}"
+AsciiChem.parse("peptide(C=OH,N=H,direction=N->C){Ala}").to_text
+# => "peptide(direction=N->C,N=H,C=OH){Ala}"
+```
+
+## Model and wire form
+
+| Construct | Ruby model class | Fields |
+|---|---|---|
+| Polymer | `AsciiChem::Model::Polymer` | `name`, `params`, `blocks` (`PolymerBlock`: `name`, `count`, `nodes`) |
+| Peptide | `AsciiChem::Model::Peptide` | `name`, `direction`, `n_cap`, `c_cap`, `residues` (`PeptideResidue`: `code`, `modification`) |
+| Nucleic acid | `AsciiChem::Model::NucleicAcid` | `name`, `kind`, `direction`, `n_cap`, `c_cap`, `bases` (`NucleicBase`: `code`, `modification`) |
+
+`Peptide#n_to_c_residues` and `NucleicAcid#five_to_three_bases` expose
+the chemical order; `sequence_tokens` returns the typeset tokens
+(N/C-terminal caps around the residue or base labels). All three
+classes return an empty `children` list, so the linter's element and
+valence walks skip repeat-unit and sequence boundaries.
+
+The v1 wire form (asciichem-model#34) adds three node types that
+round-trip losslessly through `to_model_json` / `from_model_json`:
+
+```json
+{
+  "type": "polymer",
+  "name": "PE",
+  "params": { "n": "1000", "head": "H", "tail": "H" },
+  "blocks": [{ "nodes": [ /* repeat-unit fragment nodes */ ] }]
+}
+```
+
+```json
+{
+  "type": "peptide",
+  "name": "glucagon",
+  "direction": "N->C",
+  "N": "H",
+  "C": "OH",
+  "residues": [{ "code": "Ala", "modification": "D" }, { "code": "Gly", "modification": "NH2" }]
+}
+```
+
+```json
+{
+  "type": "nucleic-acid",
+  "name": "siRNA",
+  "kind": "RNA",
+  "direction": "5->3",
+  "bases": [{ "code": "A" }, { "code": "C", "modification": "m6A" }]
+}
+```
+
+Absent optional fields are omitted (`name`, `params`, `N`, `C`,
+`modification`). A polymer block carries `name` and `count` only when
+authored; the wire `params` is an object of authored key/string pairs.
+
+## Renderers
+
+| Format | Polymers | Peptides and nucleic acids |
+|---|---|---|
+| Text | canonical round-trip | canonical round-trip |
+| MathML | `[ repeat-unit ]` with the degree as a subscript, blocks joined by `·` | sequence row in chemical order with terminal caps |
+| HTML | `asciichem-polymer` span: `[CH<sub>2</sub>-CH<sub>2</sub>]<sub>1000</sub>`, blocks joined by `&middot;` | `asciichem-peptide` / `asciichem-nucleic-acid` spans: `H-D-Ala-D-Ala-OH` |
+| LaTeX | `\ce{\text{polymer}[PE][CH2-CH2]_{1000}}`, blocks joined by `\cdot` | `\ce{\text{peptide}...}` / `\ce{\text{nucleic}...}` |
+| SVG (linear) | bracket-and-subscript glyph text: `[CH_2-CH_2]_1000`, blocks joined by ` · ` | sequence letter row in chemical order with caps |
+| Structural SVG | linear fallback | linear fallback |
+| JATS | `<alternatives>` with the MathML and the inline-graphic SVG | same |
+| CML | `aci:polymer` extension channel | `aci:peptide` / `aci:nucleic-acid` extension channel |
+| Model JSON | `polymer` | `peptide` / `nucleic-acid` |
+
+- A repeat unit renders as `[ … ]` with the block `count` as its
+  subscript when present, else the polymer's `n`; a polymer with
+  neither has no subscript. Digits typeset as `<mn>`, `unknown` as an
+  identifier (`<mi>unknown</mi>`).
+- The polymer name renders in brackets (`[PE]`) in MathML, HTML and
+  LaTeX; the linear SVG draws the repeat-unit text only. Head and tail
+  end groups are metadata and do not appear in the rendered
+  repeat-unit notation.
+- Peptides and nucleic acids render in chemical order (N→C, 5'→3'):
+  `peptide(direction=C->N){Ala-Gly}` renders `Gly-Ala` and
+  `nucleic(direction=3->5){A-U-G}` renders `G-U-A`. Terminal caps come
+  before/after the sequence; residue labels carry their modifications
+  (`D-Ala`, `Gly-NH2`), and base modifications stay `C(m6A)` in HTML,
+  LaTeX (`\text{C(m6A)}`), and SVG.
+
+Worked HTML examples:
+
+```ruby
+AsciiChem.parse("polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}").to_html
+# => <span class="asciichem"><span class="asciichem-polymer"><span class="asciichem-name">[PE]</span>[CH<sub>2</sub>-CH<sub>2</sub>]<sub>1000</sub></span></span>
+
+AsciiChem.parse("peptide[d-Ala-d-Ala](direction=N->C,N=H,C=OH){D-Ala-D-Ala}").to_html
+# => <span class="asciichem"><span class="asciichem-peptide"><span class="asciichem-name">[d-Ala-d-Ala]</span>H-D-Ala-D-Ala-OH</span></span>
+```
+
+## CML round-trip
+
+CML has a native `<polymer>` element, but the chemicalml gem carries
+no polymer wire classes (nor peptide or nucleic-acid classes). All
+three therefore ride the existing `aci:` top-level extension channel as
+`<aci:polymer>`, `<aci:peptide>`, and `<aci:nucleic-acid>` elements:
+the element content is the canonical AsciiChem text, re-parsed on read,
+and `position` preserves node order in the formula.
+
+```xml
+<cml xmlns="http://www.xml-cml.org/schema"
+     xmlns:aci="https://asciichem.org/cml-ext">
+  <aci:polymer position="0">polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}</aci:polymer>
+</cml>
+```
+
+The round trip is lossless through the `aci:` channel:
+`AsciiChem::Cml.parse(formula.to_cml).to_text == formula.to_text`.
+Characters such as the `>` in `direction=N->C` are XML-escaped
+(`direction=N-&gt;C`) in the element content. The native `<polymer>`
+mapping remains a gap on the chemicalml gem side. See
+[CML round-trip](/reference/cml/) for the extension channels.
+
+## Linter
+
+Two checks cover the new nodes (16 in total — see
+[Linter reference](/reference/linter/)):
+
+- **`PolymerCountCheck` (`:polymer_count`)** — validates polymer
+  degrees: the outer `n` is required and must be a positive integer
+  (`1`, `10`, …) or `unknown`; each block's count, when present,
+  follows the same rule. Zero, leading zeros, and non-numeric values
+  are errors. The parser stores the authored value and this check
+  judges it, so `n=0` parses but fails lint.
+- **`BiologicSequenceCheck` (`:biologic_sequence`)** — reports unknown
+  peptide residue codes, bases outside a nucleic acid's DNA/RNA
+  alphabet (mixed alphabets), and unknown kinds on directly
+  constructed models (wire ingestion, tests). The parser rejects the
+  same inputs on text.
+
+Element and valence checks skip repeat-unit boundaries — a polymer's
+`children` is empty, so an unknown symbol inside a repeat unit
+produces no element warning. Both new checks are errors; run them with
+`AsciiChem::Linter.run(formula)` or the CLI:
+
+```sh
+asciichem lint -i 'polymer[PE](n=0){CH_2-CH_2}'
+# [error] Polymer(PE): polymer PE has invalid degree of polymerization "0" (n=positive integer or unknown)
+
+asciichem lint -i 'polymer[PE](n=unknown){CH_2-CH_2}'
+# (clean — exit 0)
+
+asciichem lint -i 'polymer[PE](n=2){block[PS](n=01){CH_2}}'
+# [error] Polymer(PE): polymer PE has invalid block count "01" (positive integer or unknown)
+```
+
+A missing `n` is reported as
+`polymer <name> needs a degree of polymerization (n=positive integer or
+unknown)`.
+
+## Identity and InChI posture
+
+InChI is defined for discrete small molecules; no InChI layer
+represents an unspecified degree of polymerization or block
+copolymers. `identity` and InChI derivation reject these nodes by name
+— **before** any engine is selected, so the rejection stands even
+without an engine configured:
+
+```sh
+asciichem identity -i 'polymer[PE](n=1000){CH_2-CH_2}'
+# Identity error: not InChI-able: polymer        (exit 5)
+
+asciichem identity -i 'peptide(direction=N->C){Ala-Gly}'
+# Identity error: not InChI-able: peptide        (exit 5)
+
+asciichem identity -i 'nucleic[DNA](direction=5->3){A-G-C-T}'
+# Identity error: not InChI-able: nucleic-acid   (exit 5)
+```
+
+In Ruby, `AsciiChem::Inchi.identity_for(node)` raises
+`AsciiChem::Error` with the same `not InChI-able: <kind>` message for a
+`Model::Polymer`, `Model::Peptide`, or `Model::NucleicAcid` node; the
+CLI finds the first such node anywhere in the formula. No InChI is
+forged: a sequence-level identity (a monomer sequence digest such as
+`sequence-sha256`, or `helm` where applicable) is deferred rather than
+fabricated, and expanding a fixed small `n` to a discrete molecule is
+not implemented. See [Local identity](/reference/identity/) for the
+engine setup and the rest of the identity posture.
+
+## HELM exchange edge
+
+HELM (Hierarchical Editing Language for Macromolecules) is an exchange
+notation, not native AsciiChem syntax. Like SMILES, molfile, and
+mhchem, it is an **ingest/egress edge**: `--from helm` maps simple
+peptide and nucleic-acid HELM to the native `peptide` / `nucleic`
+nodes, and `-t helm` emits canonical HELM back. Library entry points
+are `AsciiChem.parse_helm(source)` / `AsciiChem::Helm.parse(source)`
+and `AsciiChem::Helm.write(formula)`.
+
+Supported HELM subset — **one** polymer section followed by
+`$$$$V2.0`:
+
+| HELM | Canonical AsciiChem text |
+|---|---|
+| `PEPTIDE1{His.Ser.Gln}$$$$V2.0` | `peptide(direction=N->C){His-Ser-Gln}` |
+| `PEPTIDE1{H.S.Q}$$$$V2.0` | `peptide(direction=N->C){His-Ser-Gln}` |
+| `PEPTIDE1{[dA].G}$$$$V2.0` | `peptide(direction=N->C){D-Ala-Gly}` |
+| `DNA1{d(A)P.d(G)P.d(C)P.d(T)P}$$$$V2.0` | `nucleic(direction=5->3){A-G-C-T}` |
+| `DNA1{A.G.C.T}$$$$V2.0` | `nucleic(direction=5->3){A-G-C-T}` |
+| `RNA1{R(A)P.R(U)P}$$$$V2.0` | `nucleic(direction=5->3){A-U}` |
+
+- **PEPTIDE1** — dot-separated natural residues in N→C order, as
+  three-letter codes (`His`) or one-letter codes (`H`, mapped to the
+  three-letter code), plus `[dX]` D-residues (`[dA]` → `Ala` with the
+  `D` modification). Other monomer brackets and unknown monomers are
+  rejected.
+- **DNA1 / RNA1** — dot-separated `d(B)P` / `R(B)P` monomers (the `P`
+  is optional) or bare base letters. A wrong sugar prefix, a base
+  outside the alphabet, an empty monomer, or a missing `}` is
+  rejected.
+- Only a single section is accepted: a second section (`|` or an extra
+  `$` separator), a chemistry other than `PEPTIDE1`/`DNA1`/`RNA1`, or
+  a version other than `$$$$V2.0` is rejected.
+- **Ingest rejections** are positioned `ParseError`s:
+  `HELM parse error at offset N: <reason>` (0-based offset in the
+  source; CLI exit 1).
+- **Egress** emits one-letter peptide HELM and `d(B)P` / `R(B)P`
+  nucleic HELM. Anything the minimal HELM subset cannot express raises
+  `FormatError` (CLI exit 2): a reversed direction (`C->N`, `3->5`),
+  terminal caps, residue or base modifications, a residue with no
+  one-letter code (`Sec`, `Pyl`), an empty sequence, a formula that
+  does not hold exactly one peptide or nucleic-acid node, or a
+  non-biologic node. The model is never silently simplified.
+
+```sh
+asciichem convert -i 'PEPTIDE1{His.Ser.Gln}$$$$V2.0' --from helm -t text
+# peptide(direction=N->C){His-Ser-Gln}
+
+asciichem convert -i 'nucleic[DNA](direction=5->3){A-G-C-T}' -t helm
+# DNA1{d(A)P.d(G)P.d(C)P.d(T)P}$$$$V2.0
+
+asciichem convert -i 'PEPTIDE1{His.Ser.Unknown}$$$$V2.0' --from helm -t text
+# Parse error: HELM parse error at offset 17: unknown HELM peptide monomer "Unknown" (expected a one-letter or three-letter natural amino-acid code)
+```
+
+```ruby
+AsciiChem.parse_helm("PEPTIDE1{His.Ser.Gln}$$$$V2.0").to_text
+# => "peptide(direction=N->C){His-Ser-Gln}"
+
+AsciiChem::Helm.write(AsciiChem.parse("nucleic[DNA](direction=5->3){A-G-C-T}"))
+# => "DNA1{d(A)P.d(G)P.d(C)P.d(T)P}$$$$V2.0"
+```
+
+## References
+
+- IUPAC, *Compendium of Polymer Terminology and Nomenclature (IUPAC
+  Recommendations 2008)* — the "Purple Book", RSC 2009.
+- IUPAC, *Nomenclature of Regular Single-Strand Organic Polymers
+  (Recommendations 2001)*, Pure Appl. Chem. **74** (2002) 1921–1956.
+- IUPAC–IUB Joint Commission on Biochemical Nomenclature,
+  *Nomenclature and Symbolism for Amino Acids and Peptides
+  (Recommendations 1983)*, Pure Appl. Chem. **56** (1984) 595–624.
+- IUPAC–IUB Commission on Biochemical Nomenclature, *Abbreviations and
+  Symbols for Nucleic Acids, Polynucleotides and their Constituents*,
+  Pure Appl. Chem. **40** (1974) 309–314.
+- Zhang et al., *HELM: Hierarchical Editing Language for
+  Macromolecules*, J. Chem. Inf. Model. **52** (2012) 2956–2962.
+
+## Related
+
+- [Cheat sheet](/reference/cheatsheet/) — the one-page syntax table.
+- [CLI reference](/reference/cli/) — `--from helm`, `-t helm`, `lint`, `identity`.
+- [Output formats](/reference/formats/) — every renderer at a glance.
+- [Linter reference](/reference/linter/) — the `polymer_count` and `biologic_sequence` checks.
+- [Local identity](/reference/identity/) — the InChI posture and engine setup.
+- [CML round-trip](/reference/cml/) — the `aci:` extension channel.
+- [Canonical form](/guides/canonical-form/) — the round-trip contract.
+- [The wire form](/models/) — the v1 JSON schemas.

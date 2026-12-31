@@ -41,8 +41,8 @@ echo "H_2O" | asciichem convert -i - -t latex
 |---|---|
 | `-i, --input` | Source text (or `-` for stdin) |
 | `-f, --file` | Read source from a file |
-| `-t, --format` | Output format: `mathml` (default), `text`, `html`, `latex`, `svg`, `structural-svg`, `model-json`, `cml`, `smiles`, `molfile`, `cif`, `omml`, `jats`, `reaction-smiles`, `sdf`, `xyz` |
-| `--from` | Input grammar: `asciichem` (default), `smiles`, `reaction-smiles`, `smarts`, `molfile`, `sdf`, `xyz`, `cif`, `jcamp` (alias `jdx`), `mhchem` |
+| `-t, --format` | Output format: `mathml` (default), `text`, `html`, `latex`, `svg`, `structural-svg`, `model-json`, `cml`, `smiles`, `molfile`, `cif`, `omml`, `jats`, `reaction-smiles`, `sdf`, `xyz`, `helm` |
+| `--from` | Input grammar: `asciichem` (default), `smiles`, `reaction-smiles`, `smarts`, `molfile`, `sdf`, `xyz`, `cif`, `jcamp` (alias `jdx`), `mhchem`, `helm` |
 
 Parsing runs on the one engine everywhere: parsanol over the
 checksummed PARG artifact of the grammar. The engine-selection
@@ -89,7 +89,21 @@ spectrum emits its stick plot — see
 [Interchange (JCAMP-DX)](/syntax/spectroscopy/#interchange-jcamp-dx) and
 [Stick-plot SVG](/syntax/spectroscopy/#stick-plot-svg). `--from mhchem`
 imports LaTeX mhchem `\ce{...}` / `\pu{...}` — see
-[mhchem import](/guides/interop/mhchem-import/).
+[mhchem import](/guides/interop/mhchem-import/). `--from helm` ingests
+the supported HELM subset (one `PEPTIDE1`, `DNA1`, or `RNA1` section
+followed by `$$$$V2.0`) into the native `peptide` / `nucleic` nodes,
+and `-t helm` emits canonical HELM for a single peptide or
+nucleic-acid node — see
+[Polymers and biologics](/guides/polymers-and-biologics/#helm-exchange-edge).
+A reversed direction, caps, modifications, or any non-biologic node
+raises a format error (exit 2) on `-t helm`.
+
+```sh
+asciichem convert -i 'PEPTIDE1{His.Ser.Gln}$$$$V2.0' --from helm -t text
+# peptide(direction=N->C){His-Ser-Gln}
+asciichem convert -i 'nucleic[DNA](direction=5->3){A-G-C-T}' -t helm
+# DNA1{d(A)P.d(G)P.d(C)P.d(T)P}$$$$V2.0
+```
 
 `-t omml` renders embedded math only: input without embedded math exits
 2 with a format error (`omml output needs embedded math …`) — see
@@ -234,6 +248,12 @@ In Ruby, register one globally:
 AsciiChem::Inchi.engine = AsciiChem::Inchi::BinaryEngine.new
 AsciiChem::Inchi.identity_for(molecule)
 ```
+
+Polymers, peptides, and nucleic acids have no InChI form: `identity`
+rejects them by name (`Identity error: not InChI-able: polymer`,
+`peptide`, or `nucleic-acid`; exit 5) before any engine is selected —
+see
+[Polymers and biologics](/guides/polymers-and-biologics/#identity-and-inchi-posture).
 
 With an engine configured, `asciichem lint` cross-checks `@inchi` and
 `@inchikey` annotations against the drawn structure
