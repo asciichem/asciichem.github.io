@@ -1,0 +1,96 @@
+---
+title: mhchem import
+description: Import LaTeX mhchem \ce{...} formulas and reactions and \pu{...} quantities into the AsciiChem semantic model — syntax mapping, supported subset, unsupported constructs, and LaTeX round-trip.
+---
+
+`mhchem` is the most widely used LaTeX notation for chemistry (`\ce{...}`
+formulas and reactions, `\pu{...}` quantities). Every AsciiChem runtime
+imports it through the `mhchem` input grammar: the importer translates the
+supported mhchem subset into canonical AsciiChem text and parses that with
+the one parser, so the result is always the AsciiChem semantic model —
+renderable to every output format.
+
+```sh
+asciichem convert -i '\ce{2H2 + O2 -> 2H2O}' --from mhchem -t text
+# 2H_2 + O_2 -> 2H_2O
+asciichem convert -i '\ce{Ca^{2+}}' --from mhchem -t mathml
+asciichem convert -i '\ce{2H2 + O2 -> 2H2O}' --from mhchem -t latex
+# \ce{2H2 + O2 -> 2H2O}
+```
+
+| Runtime | Entry points |
+|---|---|
+| Ruby | `AsciiChem::Mhchem.parse(source)`, `AsciiChem::Mhchem.translate(source)`, `AsciiChem.parse_mhchem(source)` |
+| TypeScript | `parseMhchem(source)`, `translateMhchem(source)` from `asciichem` |
+| Python | `asciichem.parse_mhchem(source)`, `asciichem.translate_mhchem(source)` |
+| Rust | `asciichem::mhchem::parse_mhchem(source)`, `asciichem::mhchem::translate_mhchem(source)` |
+
+The source is one or more `\ce{...}` / `\pu{...}` macros separated by
+whitespace; each macro becomes its node(s) in one formula.
+
+## Syntax mapping
+
+| mhchem input | AsciiChem text | Notes |
+|---|---|---|
+| `\ce{H2O}` | `H_2O` | digits after an element or group are subscripts |
+| `\ce{2 H2O}` | `2H_2O` | leading integer coefficient (space optional) |
+| `\ce{Ca^{2+}}` | `Ca^2+` | braced superscript charge |
+| `\ce{SO4^2-}` | `SO_4^2-` | subscript digit, then `^` charge |
+| `\ce{Na+}` | `Na^+` | trailing sign charge |
+| `\ce{Fe3+}` | `Fe^3+` | trailing digits + sign is a charge |
+| `\ce{^{14}C}`, `\ce{^14C}` | `^14C` | isotope prefix binds to the atom |
+| `\ce{^{14}_{6}C}` | `^14_6C` | isotope + left-subscript atomic number |
+| `\ce{H2O(l)}`, `\ce{H2O\text{(l)}}` | `H_2O(l)` | states `(s)` `(l)` `(g)` `(aq)` |
+| `\ce{Ca(OH)2}` | `Ca(OH)_2` | groups with multiplicity |
+| `\ce{(NH4)2SO4}` | `(NH_4)_2SO_4` | nested groups |
+| `\ce{CuSO4.5H2O}`, `\ce{CuSO4\cdot 5H2O}` | `CuSO_4 . 5H_2O` | adduct separator `.` or `\cdot` |
+| `\ce{2H2 + O2 -> 2H2O}` | `2H_2 + O_2 -> 2H_2O` | reactions |
+| `\ce{A <- B}` | `A <- B` | reverse arrow |
+| `\ce{A <=> B}`, `\ce{A <-> B}` | `A <=> B`, `A <-> B` | equilibrium, resonance |
+| `\ce{A <=>> B}`, `\ce{A <<=> B}` | `A <=> B` | shifted arrows (no shift distinction in the model) |
+| `\ce{A ->[heat] B}` | `A ->[heat] B` | condition above the arrow |
+| `\ce{A ->[][water] B}` | `A ->[][water] B` | condition below the arrow |
+| `\ce{A ->[cat: Pd][water] B}` | same | both sides, typed roles |
+| `\ce{A -> B -> C}` | `A -> B -> C` | cascades |
+| `\ce{A-B}`, `\ce{A=B}`, `\ce{A#B}` | `A-B`, `A=B`, `A#B` | single, double, triple bonds |
+| `\ce{A\bond{->}B}` | `A~>B` | dative bond |
+| `\ce{A\bond{>}B}` | `A>-B` | wedge bond |
+| `\ce{A\bond{<}B}` | `A-<B` | hash bond |
+| `\ce{A\bond{~}B}` | `A~~B` | wavy bond |
+| `\ce{A\bond{-}B}`, `\ce{\bond{=}}`, `\ce{\bond{#}}` | `-`, `=`, `#` | plain bonds via `\bond` |
+| `\ce{A\equiv{}B}` | `A#B` | LaTeX triple-bond spelling (round-trip) |
+| `\pu{123 kJ mol-1}` | `` `123 kJ mol-1` `` | embedded-math node, content verbatim |
+| `\ce{$123 kJ mol-1$}` | `` `123 kJ mol-1` `` | math inside `\ce` maps the same way |
+
+Math (`\pu` and `$...$`) becomes the AsciiChem embedded-math node with the
+content preserved verbatim; rendering stays with the Plurimath family.
+
+## Unsupported constructs
+
+Every construct outside the supported subset rejects with a positioned
+`ParseError` — the message form is `mhchem: <reason> at character N` (1-based
+character position in the source) — never a wrong model:
+
+- text outside `\ce{...}` / `\pu{...}` macros (`H2O`, `\bond{-}`);
+- unknown LaTeX commands (`\frac{A}{B}`), commands inside arrow conditions;
+- non-charge superscripts (`\ce{A^2}`), non-numeric subscripts (`\ce{H_{x}}`);
+- charge on a group (`\ce{[Fe(CN)6]^4-}`);
+- unsupported `\bond{...}` arguments (`\bond{xyz}`);
+- dangling isotope prefixes (`\ce{^14}`) and empty groups/macros;
+- missing reaction products (`\ce{A ->}`), unterminated arrow conditions;
+- unterminated macros/groups; nested brackets in conditions;
+- `$...$` math that is unterminated/empty or contains a backtick; empty
+  `\pu{}`.
+
+## LaTeX round trip
+
+Importing a `\ce{...}` expression yields a model whose LaTeX output
+(`to_latex` / `render_latex` / `latex::render_formula`) is valid mhchem that
+re-imports to the same model — the LaTeX formatter's spellings
+`\text{(l)}`, `\cdot`, `\equiv{}`, `^{2+}` and `^14` are all accepted by the
+importer.
+
+Two documented limits: a **below-only** arrow condition is rendered by the
+LaTeX formatter as a single bracket (which reads as *above* on re-import),
+and `\pu`/`$...$` embedded math is not re-imported through its Plurimath
+LaTeX output (`\ce{$...$}` with AsciiMath spacing).
