@@ -186,7 +186,10 @@ export default defineConfig({
           ],
         },
       ],
-      customCss: ["./src/styles/app.css"],
+      customCss: [
+        "./src/styles/semalume-asciichem.css",
+        "./src/styles/app.css",
+      ],
     }),
     mdx(),
   ],

@@ -16,8 +16,9 @@
     "test:watch": "vitest",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
-    "prebuild": "mkdir -p public/parg && cp node_modules/asciichem/dist/parg/asciichem.json public/parg/asciichem.json",
-    "predev": "mkdir -p public/parg && cp node_modules/asciichem/dist/parg/asciichem.json public/parg/asciichem.json"
+    "build:semalume-css": "node scripts/build-semalume-css.mjs",
+    "prebuild": "mkdir -p public/parg && cp node_modules/asciichem/dist/parg/asciichem.json public/parg/asciichem.json && node scripts/build-semalume-css.mjs && mkdir -p public/semalume/asciichem && cp semalume/asciichem/* public/semalume/asciichem/",
+    "predev": "mkdir -p public/parg && cp node_modules/asciichem/dist/parg/asciichem.json public/parg/asciichem.json && node scripts/build-semalume-css.mjs && mkdir -p public/semalume/asciichem && cp semalume/asciichem/* public/semalume/asciichem/"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
@@ -42,6 +43,7 @@
     "marked": "^18.4.4",
     "newsmlg2": "^0.3.1",
     "playwright": "^1.66.1",
+    "semalume": "^0.1.23",
     "typescript": "^6.0.3",
     "unist-util-visit": "^5.2.0",
     "vitest": "^5.1.2"
