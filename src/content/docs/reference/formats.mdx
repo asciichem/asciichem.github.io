@@ -139,7 +139,9 @@ output format:
 - **Model JSON** — the v1 `polymer`, `peptide`, and `nucleic-acid`
   node types round-trip losslessly.
 - **HELM** — `-t helm` emits canonical HELM for a single peptide or
-  nucleic-acid node, and `--from helm` ingests the minimal HELM subset.
+  nucleic-acid node (modifications, terminal caps, and reversed
+  directions in chemical order), and `--from helm` ingests the
+  supported HELM subset including modifications and caps.
 
 The full syntax, parameter set, renderer details, linter checks, and
 identity posture are on

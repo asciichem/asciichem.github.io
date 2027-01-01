@@ -91,12 +91,14 @@ spectrum emits its stick plot — see
 imports LaTeX mhchem `\ce{...}` / `\pu{...}` — see
 [mhchem import](/guides/interop/mhchem-import/). `--from helm` ingests
 the supported HELM subset (one `PEPTIDE1`, `DNA1`, or `RNA1` section
-followed by `$$$$V2.0`) into the native `peptide` / `nucleic` nodes,
-and `-t helm` emits canonical HELM for a single peptide or
-nucleic-acid node — see
+followed by `$$$$V2.0`, including modifications, terminal caps, and
+reversed directions in chemical order) into the native `peptide` /
+`nucleic` nodes, and `-t helm` emits canonical HELM for a single
+peptide or nucleic-acid node — see
 [Polymers and biologics](/guides/polymers-and-biologics/#helm-exchange-edge).
-A reversed direction, caps, modifications, or any non-biologic node
-raises a format error (exit 2) on `-t helm`.
+An unsupported egress (empty sequence, wrong base alphabet, non-biologic
+node, or unrepresentable modification) raises a format error (exit 2)
+on `-t helm`.
 
 ```sh
 asciichem convert -i 'PEPTIDE1{His.Ser.Gln}$$$$V2.0' --from helm -t text
@@ -249,10 +251,14 @@ AsciiChem::Inchi.engine = AsciiChem::Inchi::BinaryEngine.new
 AsciiChem::Inchi.identity_for(molecule)
 ```
 
-Polymers, peptides, and nucleic acids have no InChI form: `identity`
-rejects them by name (`Identity error: not InChI-able: polymer`,
-`peptide`, or `nucleic-acid`; exit 5) before any engine is selected —
-see
+Polymers, peptides, and nucleic acids return a sequence-level identity:
+`sequence-sha256: <hex>` (the SHA-256 of the canonical text) and, for
+peptides and nucleic acids, `helm: <canonical HELM>`; exit 0 without an
+engine. Add `--expand` to expand the node within the 256-atom cap and
+append the derived `InChI=...` and InChIKey lines (an engine is then
+required; a node that cannot be expanded exits 5 with `Identity error:
+cannot expand ...`). Engine-level derivation of a biologic node still
+reports `not InChI-able: <kind>` when called directly. See
 [Polymers and biologics](/guides/polymers-and-biologics/#identity-and-inchi-posture).
 
 With an engine configured, `asciichem lint` cross-checks `@inchi` and
