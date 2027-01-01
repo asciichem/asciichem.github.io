@@ -2,8 +2,8 @@
 
 **Backlog complete (2026-11-10).** Every unit below is done and merged
 across its repos; all files live in `archived/`. Forward work now
-lives in `TODO.v2/` at the workspace root (strategy) and the SOTA
-goal doc (`TODO.v2/13-sota-goal.md`). New execution units should be
+lives in `TODO.v2/` at the workspace root (strategy and goal
+documents). New execution units should be
 numbered 67+ here.
 
 Each file describes one unit of work with priority, dependencies,
