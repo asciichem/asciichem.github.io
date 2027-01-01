@@ -159,6 +159,9 @@ export default defineConfig({
             { label: "Depiction backends", slug: "guides/depiction-backends" },
             { label: "Citing substances", slug: "guides/citing-substances" },
             { label: "Chemistry in Metanorma", slug: "guides/metanorma" },
+            { label: "Troubleshooting", slug: "guides/troubleshooting" },
+            { label: "Automation and CI", slug: "guides/automation" },
+            { label: "MCP server", slug: "guides/mcp" },
           ],
         },
         {

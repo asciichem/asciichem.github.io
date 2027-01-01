@@ -111,7 +111,11 @@ The `asciichem` binary ships the fourteen commands the Ruby CLI ships —
 `convert`, `lint`, `validate`, `resolve`, `cite`, `identity`, `balance`,
 `mass`, `oxidation`, `roundtrip`, `parse-cml`, `version`, `help`, `tree`
 — with the same
-exit codes (asciichem-rs#25). See the [CLI reference](/reference/cli/).
+exit codes (asciichem-rs#25). It also ships `asciichem mcp`, an offline
+stdio Model Context Protocol server exposing the CLI's offline surface to
+agent clients (see [MCP server](/guides/mcp/)), and accepts standard
+InChI strings as an input grammar (`--from inchi`). See the
+[CLI reference](/reference/cli/).
 
 ## Conformance claim
 
