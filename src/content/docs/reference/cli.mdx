@@ -11,8 +11,10 @@ citation, quantitative tools, and round-trip verification. The same
 fourteen-command surface
 ships twice: with the Ruby gem (`gem install asciichem`) and as the
 Rust crate's `asciichem` binary ([asciichem-rs](/implement/rust/) —
-crates.io publication pending; build from source today). The exit
-codes are identical by contract.
+install with `cargo install asciichem`). The exit
+codes are identical by contract. The Rust CLI additionally ships the
+`mcp` stdio Model Context Protocol server (see
+[MCP server](/guides/mcp/)).
 
 The full command list is also one keystroke away:
 
@@ -42,7 +44,7 @@ echo "H_2O" | asciichem convert -i - -t latex
 | `-i, --input` | Source text (or `-` for stdin) |
 | `-f, --file` | Read source from a file |
 | `-t, --format` | Output format: `mathml` (default), `text`, `html`, `latex`, `svg`, `structural-svg`, `model-json`, `cml`, `smiles`, `molfile`, `cif`, `omml`, `jats`, `reaction-smiles`, `sdf`, `xyz`, `helm` |
-| `--from` | Input grammar: `asciichem` (default), `smiles`, `reaction-smiles`, `smarts`, `molfile`, `sdf`, `xyz`, `cif`, `jcamp` (alias `jdx`), `mhchem`, `helm` |
+| `--from` | Input grammar: `asciichem` (default), `smiles`, `reaction-smiles`, `smarts`, `molfile`, `sdf`, `xyz`, `cif`, `jcamp` (alias `jdx`), `mhchem`, `helm`; the Rust CLI also accepts `inchi` |
 
 Parsing runs on the one engine everywhere: parsanol over the
 checksummed PARG artifact of the grammar. The engine-selection
@@ -106,6 +108,18 @@ asciichem convert -i 'PEPTIDE1{His.Ser.Gln}$$$$V2.0' --from helm -t text
 asciichem convert -i 'nucleic[DNA](direction=5->3){A-G-C-T}' -t helm
 # DNA1{d(A)P.d(G)P.d(C)P.d(T)P}$$$$V2.0
 ```
+
+The Rust CLI also accepts standard InChI strings with `--from inchi`.
+The InChI decodes through the in-process chemomer engine into the same
+model, so every output format works:
+
+```sh
+asciichem convert -i "InChI=1S/H2O/h1H2" --from inchi -t text
+asciichem convert -i "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3" --from inchi -t smiles
+```
+
+A malformed InChI string returns `Parse error: invalid InChI: ...`
+(exit 1).
 
 `-t omml` renders embedded math only: input without embedded math exits
 2 with a format error (`omml output needs embedded math …`) — see
@@ -299,6 +313,16 @@ Parse CML XML and emit AsciiChem text.
 ```sh
 asciichem parse-cml -i "<cml xmlns=\"http://www.xml-cml.org/schema\">...</cml>"
 ```
+
+## mcp
+
+Run the offline stdio Model Context Protocol server (`asciichem mcp`,
+Rust CLI). It speaks newline-delimited JSON-RPC 2.0 on stdin/stdout and
+exposes the offline tool surface — parse, render/convert, lint,
+identity, validate, roundtrip, balance, mass, oxidation, version — plus
+the syntax cheat sheet and model wire reference as resources. See
+[MCP server](/guides/mcp/) for client setup, the full tool table,
+input grammars and output formats.
 
 ## version
 

@@ -1,0 +1,153 @@
+---
+title: Troubleshooting
+description: Common AsciiChem parse errors, linter findings, and input-format mistakes — what each means and how to fix it.
+---
+
+Most failures fall into one of three families: a **parse error** (the
+input is not valid in the chosen grammar, exit 1), a **format error**
+(the requested output cannot represent the model, exit 2), or a
+**linter finding** (the model parsed but chemistry checks found a
+problem, exit 1 on errors). The [CLI reference](/reference/cli/) has
+the complete command and exit-code tables.
+
+## Parse errors
+
+Parse errors are reported as `Parse error: ...` with exit code 1. The
+message names the construct; the fix is almost always local to the
+input or the `--from` grammar.
+
+### Brackets, parentheses, and groups
+
+Every `(`, `[`, and `{` must be closed:
+
+```text
+Ca(OH_2          # parse error: the parenthesis is never closed
+Ca(OH)_2         # correct
+```
+
+Square brackets and parentheses are both valid grouping brackets
+(`[OH]_2` and `(OH)_2` parse); the closing bracket must match the
+opening one. Bracket-depth and input-size ceilings are documented in
+[Security and limits](/guides/security-and-limits/).
+
+### Isotopes, charges, and canonical spelling
+
+Prefix markers bind to the next atom: `^14C` is carbon-14,
+`Ca^2+` is the calcium ion.
+
+- A prefix with no following atom is rejected: `^14` is a parse error.
+- The legacy suffix-digit spelling parses and canonicalises:
+  `Ca^+2` becomes `Ca^2+`, and `H2O` becomes `H_2O`. `asciichem
+  roundtrip` reports these as mismatches; use
+  `asciichem convert -i "Ca^+2" -t text` to see the canonical form.
+- Unknown element tokens (for example `Hx` or `Q`) are rejected by the
+  parser or flagged by the linter; check spelling and capitalisation
+  (`Co` is cobalt, `CO` is carbon monoxide).
+
+### Ring closures
+
+AsciiChem ring-closure digits pair by digit: `C1-C-C-C-C-C1` is
+cyclohexane. A closing digit with no opening partner is reported by the
+linter (`UnclosedRingCheck`), not silently ignored — see the
+[linter reference](/reference/linter/). In SMILES input, the SMILES
+reader rejects unpaired ring digits and malformed bracket atoms before
+the model is built.
+
+### Biologics and HELM
+
+Polymer, peptide, and nucleic-acid bodies are validated by the runtime
+builders, so the error messages are specific:
+
+| Input | Problem |
+|---|---|
+| `peptide(direction=N->C){Ala-Xyz}` | `unknown peptide residue` — use three-letter IUPAC codes, one-letter codes (`A`, `G`, `S`, …), or a valid modifier |
+| `peptide(direction=X->Y){Ala}` | invalid direction — use `N->C` or `C->N` |
+| `peptide{N=Ac,C=NH2}{Ala-Gly}` | caps belong in the parameter parentheses: `peptide(N=Ac,C=NH2){Ala-Gly}` |
+| `nucleic[DNA]{A-G-U}` | `U` is RNA-only; DNA accepts `A C G T` |
+| `nucleic[RNA]{A-U-G-T}` | `T` is DNA-only; RNA accepts `A C G U` |
+| `polymer[PE](n=1000,bad=1){CH_2-CH_2}` | unknown polymer parameter — only the documented parameter keys are accepted |
+
+One-letter peptide shorthand maps to the canonical three-letter codes;
+`D` and `L` are prefix modifiers only before a three-letter residue or
+another modifier (`D-Ala` is D-Ala, `D-A-G` is Asp-Ala-Gly). See
+[Polymers and biologics](/guides/polymers-and-biologics/) for the full
+syntax, caps, modifications, and HELM rules.
+
+HELM ingest errors carry an offset, for example `HELM parse error at
+offset ...`. Check that the input has one `PEPTIDE1`, `DNA1`, or `RNA1`
+section followed by `$$$$V2.0`, that every monomer is supported, and
+that a sequence contains at least one residue (a cap-only polymer is
+rejected as `contains no residues`). Base modifications must not
+contain whitespace.
+
+### Input-format mistakes
+
+Most “I wrote valid chemistry and it failed” cases are a grammar
+mismatch:
+
+- `asciichem convert -i "CCO"` parses `CCO` as an AsciiChem formula
+  (three atoms), not ethanol connectivity. Use `--from smiles`:
+  `asciichem convert -i "CCO" --from smiles -t text`.
+- Reaction SMILES uses `>`; AsciiChem reactions use `->` and friends.
+  `--from smiles` auto-detects reaction SMILES when `>` is present;
+  `--from reaction-smiles` selects it explicitly.
+- Other grammars must be named: `--from mhchem` for `\ce{...}`,
+  `--from helm` for HELM, `--from cif`, `--from jcamp`/`jdx`,
+  `--from molfile`, `--from sdf`, `--from xyz`, `--from smarts`, and
+  (Rust CLI) `--from inchi` for standard InChI strings.
+- `-i` takes source text (or `-` for stdin on `convert` and the
+  quantity commands); `-f` takes a file path on `convert` and the
+  quantity commands. `lint`, `roundtrip`, and `validate` take inline
+  text on `-i`; in a shell, pass a file's contents with
+  `asciichem lint -i "$(cat file.asciichem)"`.
+- Multi-record `--from sdf` and `--from xyz` emit one output document
+  per record; do not expect a single combined formula.
+- `-t omml` only renders embedded math (for example, converting the
+  embedded-math formula `` `K_c = 1` `` to OMML); `-t helm` only renders one peptide or
+  nucleic-acid node; `-t molfile` needs a molecule. Other combinations
+  exit 2 with a format error instead of producing a wrong format.
+
+## Linter findings
+
+`asciichem lint -i INPUT` runs the semantic checks and exits 1 when any
+finding has error severity. `-f json` emits an array of
+`{severity, message, node}` objects for scripts. The full list and
+firing rules are on the [Linter](/reference/linter/) page.
+
+| Check | Typical cause | Fix |
+|---|---|---|
+| Balance | Reaction elements do not balance | Adjust coefficients or correct the formula |
+| Bracket balance | Mismatched group brackets in the model | Pair every opening bracket |
+| Valence | Bond order + charge exceeds the element's valence | Check charges, bonds, or atom identity |
+| Isotope sanity | Isotope mass number is below the atomic number | Correct the isotope prefix |
+| Unclosed ring | A ring-closure digit has no partner | Add the matching digit |
+| Element validation | Symbol is not in the periodic table | Fix capitalisation or the symbol |
+| Identifier format | Malformed or bad-checksum identifier annotation | Correct `@cas`, `@inchi`, `@smiles`, or `@iupac` |
+| Identity cross-check | `@inchi`/`@inchikey` does not match the drawn structure | Fix the structure or the annotation (requires an engine) |
+| Polymer count / biologic sequence | Invalid `n`/block count or unknown residue/base | Fix the parameter or residue code |
+
+Some findings are warnings and do not fail the command; the JSON
+`severity` field distinguishes them.
+
+## Exit codes at a glance
+
+| Code | Meaning |
+|---|---|
+| 0 | Success (also clean `lint`, valid `validate`) |
+| 1 | Parse error; quantities error; `lint` errors; `roundtrip` mismatch; invalid identifier |
+| 2 | Format error: unknown formatter, or a formatter that cannot render this input |
+| 3 | Resolve error (unknown source or no answer) |
+| 4 | Cite error (unknown source, no answer, unknown citation format) |
+| 5 | Identity error (including no engine configured) |
+| 6 | Unknown `--engine` value (Rust CLI only) |
+
+## Where to go next
+
+- [CLI reference](/reference/cli/) — every command and option.
+- [Cheat sheet](/reference/cheatsheet/) — syntax on one page.
+- [Structures and resolution](/guides/structures-and-resolution/) —
+  SMILES, molfile, SDF, XYZ, CIF, JCAMP-DX, mhchem, HELM, and InChI
+  input grammars.
+- [Linter](/reference/linter/) — diagnostic rules in detail.
+- [Security and limits](/guides/security-and-limits/) — input ceilings
+  and error shapes.

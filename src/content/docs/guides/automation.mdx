@@ -1,0 +1,156 @@
+---
+title: Automation and CI
+description: Validate, lint, round-trip, and render AsciiChem in scripts, pre-commit hooks, and CI pipelines.
+---
+
+Chemistry in documentation should be checked like code: parseable,
+canonical, and chemically valid. Every runtime exposes the same
+library operations, and the CLI wraps them with stable exit codes and
+machine-readable JSON. This guide shows the common automation
+patterns.
+
+## CLI building blocks
+
+Every command below is offline and exits non-zero on failure.
+
+| Task | Command | Success signal |
+|---|---|---|
+| Validate a source file | `asciichem convert -f input.asciichem -t text >/dev/null` | exit 0 |
+| Canonical-text check | `asciichem roundtrip -i "$(cat input.asciichem)"` | exit 0; prints canonical text |
+| Lint (human output) | `asciichem lint -i "$(cat input.asciichem)"` | exit 0 when no error findings |
+| Lint (machine output) | `asciichem lint -i "$(cat input.asciichem)" -f json` | JSON array on stdout |
+| Identifier validation | `asciichem validate -i "$(cat input.asciichem)"` | exit 0 when annotations are valid |
+| Render for publishing | `asciichem convert -f input.asciichem -t mathml` | output on stdout |
+| Quantities | `asciichem mass -i "H_2O" --json` | JSON payload |
+
+`convert` and the quantity commands accept `-f FILE` and `-i -` for
+stdin. `lint`, `roundtrip`, and `validate` take inline source text on
+`-i`; in shell automation pass a file's contents with
+`-i "$(cat file.asciichem)"`.
+
+### JSON output
+
+`lint -f json` emits an array of diagnostics:
+
+```json
+[
+  {
+    "severity": "error",
+    "message": "Reaction is not balanced: O: 2 vs 1",
+    "node": "reaction"
+  }
+]
+```
+
+`balance --json`, `mass --json`, and `oxidation --json` emit
+`{balanced, reactants, products}`, `{formula, molar_mass, exact_mass,
+composition}`, and `{formula, atoms, by_element}` respectively — see
+[Quantitative tools](/guides/quantitative-tools/). For documents, use
+`-t model-json` to hand structured output to another tool.
+
+## GitHub Actions
+
+A ready-to-adapt workflow that checks every `.asciichem` file in the
+repository on push and pull request:
+
+```yaml
+name: chemistry
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  chemistry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - run: gem install asciichem --no-document
+      - name: Validate chemistry sources
+        shell: bash
+        run: |
+          status=0
+          while IFS= read -r file; do
+            echo "checking $file"
+            asciichem convert -f "$file" -t text >/dev/null || status=1
+            asciichem roundtrip -i "$(cat "$file")" >/dev/null || status=1
+            asciichem lint -i "$(cat "$file")" -f json || status=1
+          done < <(git ls-files '*.asciichem')
+          exit "$status"
+```
+
+`lint` prints its diagnostics even when it exits 1, so the JSON stays
+available in the job log. To render instead of only checking, add a
+follow-up step such as `asciichem convert -f page.asciichem -t mathml >
+page.mathml`, or use `-t model-json` / `-t html` for downstream
+pipelines.
+
+The Rust CLI (`cargo install asciichem`) additionally supports
+`--from inchi` for InChI string ingestion and `asciichem mcp` for agent
+workflows — see the [MCP server guide](/guides/mcp/).
+
+## Pre-commit hook
+
+A minimal local hook that checks staged `.asciichem` files before each
+commit:
+
+```sh
+#!/bin/sh
+status=0
+for file in $(git diff --cached --name-only --diff-filter=ACM -- '*.asciichem'); do
+  content="$(cat "$file")"
+  if ! asciichem convert -f "$file" -t text >/dev/null; then status=1; fi
+  if ! asciichem roundtrip -i "$content" >/dev/null; then status=1; fi
+  if ! asciichem lint -i "$content" -f json >/dev/null; then status=1; fi
+done
+exit "$status"
+```
+
+Save it as `.git/hooks/pre-commit` and make it executable.
+
+## Library equivalents
+
+When the document pipeline is written in code, use the same checks
+directly — all four runtimes follow the same contract:
+
+```ruby
+formula = AsciiChem.parse(source)
+diagnostics = AsciiChem::Linter.run(formula)
+clean = diagnostics.none? { |d| d.severity == :error }
+canonical = formula.to_text
+```
+
+```python
+from asciichem import linter, parse_text
+from asciichem.text import render
+
+formula = parse_text(source)
+diagnostics = linter.run(formula)
+clean = not any(d.severity == "error" for d in diagnostics)
+canonical = render(formula)
+```
+
+```ts
+import { parse, runLinter } from "asciichem";
+
+const formula = parse(source);
+const diagnostics = runLinter(formula);
+const clean = !diagnostics.some((d) => d.severity === "error");
+const canonical = formula.toText();
+```
+
+```rust
+let nodes = asciichem::parse_nodes(source)?;
+let diagnostics = asciichem::linter::run(&nodes);
+let clean = !diagnostics
+    .iter()
+    .any(|d| d.severity == asciichem::linter::Severity::Error);
+let canonical = asciichem::parse_to_text(source)?;
+```
+
+See [Troubleshooting](/guides/troubleshooting/) for the error families
+and exit codes when a check fails, and [Security and limits](/guides/security-and-limits/)
+for the input ceilings enforced in CI and service deployments.

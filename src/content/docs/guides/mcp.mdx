@@ -1,0 +1,124 @@
+---
+title: MCP server
+description: Run the offline AsciiChem Model Context Protocol server so agent clients can parse, render, lint, quantify, validate, and identify chemistry over stdio.
+---
+
+The Rust CLI (`asciichem`) ships an offline **Model Context Protocol**
+(MCP) server: one JSON-RPC 2.0 request per line over stdin/stdout. It
+gives agent clients — Claude Desktop, Claude Code, Cursor, and other
+MCP-capable tools — direct access to the same parse, render, lint,
+identity, and quantitative tools as the CLI, with no network access.
+
+## Run it
+
+Install the Rust CLI, then point any MCP stdio client at `asciichem
+mcp`:
+
+```json
+{
+  "mcpServers": {
+    "asciichem": { "command": "asciichem", "args": ["mcp"] }
+  }
+}
+```
+
+Check it from a shell by sending a request line per JSON-RPC 2.0 call:
+
+```sh
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+  | asciichem mcp
+```
+
+The server prints one response line per request; notifications without
+an `id` get no response. Diagnostics go to stderr; stdout carries
+protocol messages only.
+
+## Tools
+
+| Tool | Arguments | Result |
+|---|---|---|
+| `parse` | `input`, optional `from` | JSON `{text, model}` — canonical AsciiChem text and the asciichem-model v1 wire JSON |
+| `render` / `convert` | `input`, `format`, optional `from` | the rendered output (alias pair, like the CLI) |
+| `lint` | `input`, optional `from` | JSON `{clean, findings:[{severity, message, node, details}]}` |
+| `identity` | `input`, optional `from` | JSON `{inchi, inchikey}` for one InChI-able molecule (offline chemomer engine) |
+| `validate` | `convention` (`cas`, `inchi`, `inchikey`, `smiles`), `value` | JSON `{valid, message}` |
+| `roundtrip` | `input` (canonical AsciiChem text) | JSON `{ok, text}` |
+| `balance` | `input`, optional `from` | JSON matching `asciichem balance --json` |
+| `mass` | `input`, optional `from` | JSON matching `asciichem mass --json` |
+| `oxidation` | `input`, optional `from` | JSON matching `asciichem oxidation --json` |
+| `version` | — | the CLI version string |
+
+### Input grammars
+
+`from` accepts the single-document CLI grammars:
+
+`asciichem` (default), `smiles`, `reaction-smiles`, `smarts`,
+`molfile`, `cif`, `jcamp` (alias `jdx`), `mhchem`, `helm`, and `inchi`.
+
+`molfile` input is text: unlike the CLI, a path-looking string is
+**never** read from disk by the MCP server. Multi-record `sdf` and
+`xyz` input remains CLI-only. `--from smiles`-style reaction
+auto-detection applies: `from: "smiles"` with a `>`-containing source
+parses a reaction SMILES.
+
+### Output formats
+
+`format` accepts the full CLI render table:
+
+`mathml`, `text`, `html`, `latex`, `svg`, `structural-svg`,
+`model-json`, `cml`, `smiles`, `reaction-smiles`, `cif`, `sdf`, `xyz`,
+`molfile`, `omml`, `jats`, `helm`.
+
+### Example calls
+
+```json
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"render","arguments":{"input":"H_2O","format":"mathml"}}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"mass","arguments":{"input":"H_2O"}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"render","arguments":{"input":"InChI=1S/H2O/h1H2","from":"inchi","format":"text"}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"balance","arguments":{"input":"H_2 + O_2 -> H_2O"}}}
+```
+
+The `mass` result is the same JSON payload the CLI emits with `--json`:
+
+```json
+{
+  "formula": "H_2O",
+  "molar_mass": 18.015,
+  "exact_mass": 18.010565,
+  "composition": [
+    { "element": "H", "count": 2, "mass_fraction": 0.111907 },
+    { "element": "O", "count": 1, "mass_fraction": 0.888093 }
+  ]
+}
+```
+
+## Resources
+
+Two read-only MCP resources ship with the server:
+
+| URI | Content |
+|---|---|
+| `asciichem://syntax/cheatsheet` | AsciiChem syntax cheat sheet (every construct on one page) |
+| `asciichem://model/wire` | asciichem-model v1 wire reference |
+
+Read them with `resources/read` and the `uri` parameter; an unknown URI
+is a `-32602` JSON-RPC error.
+
+## Errors and posture
+
+- **Offline by construction.** No resolver or citation network calls
+  are exposed over MCP; every tool works without network access.
+- **Bad arguments** (unknown tool, missing required field, unknown
+  `from`/`format`) are JSON-RPC `-32602` errors.
+- **Bad chemistry or formatting** returns a tool result with
+  `isError: true` and a message, and the server keeps serving the next
+  request.
+- **Limits.** Input size and nesting ceilings are the same as the CLI
+  (`MAX_INPUT_BYTES`, `MAX_NESTING_DEPTH`); see
+  [Security and limits](/guides/security-and-limits/).
+
+See the [CLI reference](/reference/cli/) for the equivalent command
+forms and the [Automation and CI guide](/guides/automation/) for using
+the CLI in pipelines.

@@ -113,6 +113,22 @@ The [playground](/playground/) takes AsciiChem, SMILES, and molfile
 side by side and shows canonical SMILES when a structure grammar is
 active — same model, same renderers, in your browser.
 
+### InChI input
+
+Standard InChI strings — common in papers, databases, and regulatory
+documents — are an input grammar in the Rust CLI (`--from inchi`). The
+string decodes through the in-process chemomer engine into the model,
+so canonical text, SMILES, CML, molfile, and every other renderer work
+from it:
+
+```sh
+asciichem convert -i "InChI=1S/H2O/h1H2" --from inchi -t text
+asciichem convert -i "InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3" --from inchi -t smiles
+```
+
+Malformed InChI strings return a clean `Parse error: invalid InChI: ...`
+(exit 1). The MCP server exposes the same grammar via `from: "inchi"`.
+
 ## Resolution
 
 Resolution turns identifiers into substance records with provenance
