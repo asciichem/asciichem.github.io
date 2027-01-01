@@ -133,8 +133,9 @@ output format:
 - **JATS** — the same MathML plus the inline-graphic SVG inside
   `<alternatives>`, like every other construct.
 - **CML** — `<aci:polymer>`, `<aci:peptide>`, and `<aci:nucleic-acid>`
-  top-level extension elements carry the canonical text (the native
-  `<polymer>` mapping waits on the chemicalml gem). See
+  top-level extension elements carry the canonical text (CML schema
+  defines no native element for them; a fragment/join mapping is a
+  separate design decision). See
   [CML round-trip](/reference/cml/).
 - **Model JSON** — the v1 `polymer`, `peptide`, and `nucleic-acid`
   node types round-trip losslessly.

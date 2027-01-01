@@ -294,8 +294,10 @@ AsciiChem.parse("peptide[d-Ala-d-Ala](direction=N->C,N=H,C=OH){D-Ala-D-Ala}").to
 
 ## CML round-trip
 
-CML has a native `<polymer>` element, but the chemicalml gem carries
-no polymer wire classes (nor peptide or nucleic-acid classes). All
+CML schema3 and schema24 define no `<polymer>`, `<peptide>`, or
+`<nucleic-acid>` elements (CML's polymer model uses `fragment` / `join`
+/ `countExpression` with atom `head` / `tail` linkers, and the
+chemicalml gem ships no polymer, peptide, or nucleic-acid adapter). All
 three therefore ride the existing `aci:` top-level extension channel as
 `<aci:polymer>`, `<aci:peptide>`, and `<aci:nucleic-acid>` elements:
 the element content is the canonical AsciiChem text, re-parsed on read,
@@ -311,8 +313,9 @@ and `position` preserves node order in the formula.
 The round trip is lossless through the `aci:` channel:
 `AsciiChem::Cml.parse(formula.to_cml).to_text == formula.to_text`.
 Characters such as the `>` in `direction=N->C` are XML-escaped
-(`direction=N-&gt;C`) in the element content. The native `<polymer>`
-mapping remains a gap on the chemicalml gem side. See
+(`direction=N-&gt;C`) in the element content. A native CML
+fragment/join mapping is a separate design decision on the chemicalml
+side; the `aci:` channel is the lossless mapping today. See
 [CML round-trip](/reference/cml/) for the extension channels.
 
 ## Linter

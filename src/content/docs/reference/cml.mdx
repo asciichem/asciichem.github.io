@@ -928,9 +928,11 @@ with `position` preserving its place in the formula's node list:
 
 ### Polymers, peptides, and nucleic acids (aci: extension)
 
-CML has a native `<polymer>` element, but the chemicalml gem carries
-no polymer wire classes (nor peptide or nucleic-acid classes). All
-three constructs therefore ride the `aci:` top-level text channel —
+CML schema3 and schema24 define no `<polymer>`, `<peptide>`, or
+`<nucleic-acid>` elements (its polymer model uses `fragment` / `join` /
+`countExpression` with atom `head` / `tail` linkers, and the chemicalml
+gem ships no polymer, peptide, or nucleic-acid adapter). All three
+constructs therefore ride the `aci:` top-level text channel —
 `<aci:polymer>`, `<aci:peptide>`, `<aci:nucleic-acid>` — with the
 canonical AsciiChem text as the element content and `position`
 preserving node order:
@@ -956,8 +958,9 @@ polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}
 
 The content is re-parsed on read, so the round trip is lossless
 (`AsciiChem::Cml.parse(formula.to_cml).to_text == formula.to_text`);
-`>` in `direction=N->C` / `5->3` is XML-escaped. The native
-`<polymer>` mapping remains a gap on the chemicalml gem side. See
+`>` in `direction=N->C` / `5->3` is XML-escaped. A native CML
+fragment/join mapping is a separate design decision on the chemicalml
+side; the `aci:` channel is the lossless mapping today. See
 [Polymers and biologics](/guides/polymers-and-biologics/) for syntax,
 renderers, and the identity posture.
 
@@ -1084,11 +1087,14 @@ AsciiChem text syntax yet:
 
 ### Still open
 
-- **Native polymer wire.** CML has a native `<polymer>` element, but
-  the chemicalml gem has no polymer wire classes, so `polymer`,
-  `peptide`, and `nucleic-acid` nodes ride the `aci:` top-level text
-  channel (`<aci:polymer>`, `<aci:peptide>`, `<aci:nucleic-acid>`); the
-  native `<polymer>` mapping waits on the gem.
+- **Native polymer wire.** CML schema3/schema24 define no `<polymer>`
+  element; CML's polymer model (`fragment` / `join` /
+  `countExpression` with atom `head` / `tail` linkers) has no
+  polymer/peptide/nucleic-acid adapter in the chemicalml gem, so
+  `polymer`, `peptide`, and `nucleic-acid` nodes ride the `aci:`
+  top-level text channel (`<aci:polymer>`, `<aci:peptide>`,
+  `<aci:nucleic-acid>`). A native fragment/join mapping would be a
+  separate design decision.
 - **Spectroscopy and crystallography.** CML has extensive support
   (`<spectrum>`, `<peakList>`, `<crystal>`, `<lattice>`, `<symmetry>`);
   AsciiChem's `spectrum` and `crystal` nodes ride the `aci:` top-level
