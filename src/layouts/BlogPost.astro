@@ -1,34 +1,59 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import {
+  blogPostingJsonLd,
+  breadcrumbJsonLd,
+  isoDateTime,
+  jsonLdHead,
+  SITE_ORIGIN,
+} from "../lib/structured-data.ts";
 
 interface Props {
   frontmatter: {
     title: string;
     date?: string | Date;
+    updated?: string | Date;
     description?: string;
     authors?: string[];
+    image?: string;
   };
 }
 
 const { frontmatter } = Astro.props;
-const formattedDate = frontmatter.date
-  ? new Date(frontmatter.date).toLocaleDateString("en-US", {
+const datePublished = isoDateTime(frontmatter.date);
+const formattedDate = datePublished
+  ? new Date(datePublished).toLocaleDateString("en-US", {
       month: "long",
       day: "numeric",
       year: "numeric",
       timeZone: "UTC",
     })
   : null;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE_ORIGIN).href;
+const jsonLd = jsonLdHead([
+  blogPostingJsonLd({
+    title: frontmatter.title,
+    description: frontmatter.description,
+    date: frontmatter.date,
+    updated: frontmatter.updated,
+    authors: frontmatter.authors,
+    url: canonicalUrl,
+    image: frontmatter.image,
+  }),
+  breadcrumbJsonLd(frontmatter.title, canonicalUrl),
+]);
 ---
 
 <StarlightPage
   frontmatter={{
     title: frontmatter.title,
     description: frontmatter.description,
+    head: jsonLd,
   }}
 >
   <p class="text-sm opacity-75">
-    {formattedDate && <time datetime={String(frontmatter.date)}>{formattedDate}</time>}
+    {formattedDate && <time datetime={datePublished ?? String(frontmatter.date)}>{formattedDate}</time>}
     {frontmatter.authors?.length ? ` · ${frontmatter.authors.join(", ")}` : ""}
   </p>
   <slot />
