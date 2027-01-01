@@ -204,7 +204,7 @@ Ground state of zinc.
 |-----------|--------|---------|-------|
 | Polymer repeat unit | `polymer[Name](params){repeat-unit}` | `polymer[PE](n=1000,head=H,tail=H){CH_2-CH_2}` | Params: `n`, `head`, `tail`, `dispersity`, `tacticity`, `type`, `ratio`; `n` is a positive integer or `unknown` |
 | Block copolymer | `block[Name](n=Count){repeat-unit}` blocks joined by ` . ` | `polymer[PS-b-PMMA](n=2){block[PS](n=100){CH_2-CH_2} . block[PMMA](n=200){CH_2-CH_3}}` | Blocks split at brace depth 0; block param `n` only |
-| Peptide | `peptide[Name](direction=N->C,N=cap,C=cap){residues}` | `peptide[d-Ala-d-Ala](direction=N->C,N=H,C=OH){D-Ala-D-Ala}` | Three-letter IUPAC codes; prefixes `D-` `L-` `Ac-` `Boc-` `Fmoc-`, suffixes `-NH2` `-OH` |
+| Peptide | `peptide[Name](direction=N->C,N=cap,C=cap){residues}` | `peptide[d-Ala-d-Ala](direction=N->C,N=H,C=OH){D-Ala-D-Ala}` | Three-letter IUPAC codes or one-letter shorthand (`H-S-Q`, canonicalises to three-letter); prefixes `D-` `L-` `Ac-` `Boc-` `Fmoc-`, suffixes `-NH2` `-OH` |
 | Nucleic acid | `nucleic[Name](direction=5->3,N=cap,C=cap){bases}` | `nucleic[siRNA](direction=5->3){A-U-G-C(m6A)-A}` | DNA `A C G T`, RNA `A C G U`; `C(m6A)` base modifications |
 
 ```asciichem
@@ -222,8 +222,9 @@ nucleic[siRNA](direction=5->3){A-U-G-C(m6A)-A}
 Peptide residues read N→C and bases 5'→3'; a `C->N` or `3->5` spelling is
 typeset reversed (`Gly-Ala`, `G-U-A`). Canonical text always emits the
 `direction` parameter. Full syntax, block copolymers, renderers, the
-`polymer_count`/`biologic_sequence` linter checks, the `not InChI-able`
-identity posture, and HELM (`--from helm`, `-t helm`) are on
+`polymer_count`/`biologic_sequence` linter checks, the sequence-level
+identity (`sequence-sha256` / `helm`, `--expand`), and HELM
+(`--from helm`, `-t helm`) are on
 [Polymers and biologics](/guides/polymers-and-biologics/).
 
 ## Embedded mathematics

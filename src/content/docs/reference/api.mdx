@@ -100,11 +100,17 @@ diagnostics.any? { |d| d.severity == :error }  # => false if clean
 AsciiChem::Inchi.engine = AsciiChem::Inchi::BinaryEngine.new   # IUPAC inchi-1 binary
 # or: AsciiChem::Inchi::NativeEngine.new                       # chemomer Rust engine (gem install chemomer, or CHEMOMER_LIB)
 AsciiChem::Inchi.identity_for(molecule)  # => Identity(inchi: ..., inchikey: ...)
+
+# Biologic nodes: sequence-level identity (no engine needed)
+AsciiChem::Inchi.identity_for(peptide)   # => Identity(sequence_sha256: ..., helm: ...)
+AsciiChem::Inchi.identity_for(polymer, expand: true)  # expands within 256 atoms, adds InChI/InChIKey
 ```
 
-Without an engine, derivation raises `EngineMissingError` with
-install guidance. Engine choices, the RInChI reaction path, and what
-crosses into the engine are on [Local identity](/reference/identity/).
+Without an engine, molecule derivation raises `EngineMissingError` with
+install guidance; biologic nodes use `BiologicExpansion` (opt-in
+`expand: true` / CLI `--expand`). Engine choices, the RInChI reaction
+path, and what crosses into the engine are on
+[Local identity](/reference/identity/).
 
 ## Formatter registry
 

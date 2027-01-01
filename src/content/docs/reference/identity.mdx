@@ -116,34 +116,43 @@ its own thin package over the same C ABI:
 
 Identity derivation needs **exactly one molecule**; formulas with
 several (or reactions) are rejected with a count in the message.
-Formulas containing a polymer, peptide, or nucleic-acid node are
-rejected earlier, with `not InChI-able: <kind>` (see below).
+Formulas containing a polymer, peptide, or nucleic-acid node use a
+sequence-level identity instead (see below).
 
 ## Polymers and biologics
 
 Polymers, peptides, and nucleic acids have no InChI form — InChI has no
 layer for an unspecified degree of polymerization or block copolymers.
-Derivation rejects them by name, before any engine is selected, so the
-rejection stands even with no engine configured:
+`identity` returns a **sequence-level identity** without needing an
+engine: `sequence-sha256` is the SHA-256 hex digest of the node's
+canonical AsciiChem text, and peptides and nucleic acids also report
+`helm` (their canonical HELM string). Polymers report the digest only:
 
 ```sh
-asciichem identity -i 'polymer[PE](n=1000){CH_2-CH_2}'
-# Identity error: not InChI-able: polymer        (exit 5)
+asciichem identity -i 'polymer[PE](n=10){CH_2-CH_2}'
+# sequence-sha256: 61d136f2323796a6ce9e88803f48b2a42ad792f8e429feac91a7027300f885c6
 
 asciichem identity -i 'peptide(direction=N->C){Ala-Gly}'
-# Identity error: not InChI-able: peptide        (exit 5)
+# sequence-sha256: 52fd2646260d209599bc94ac74603595599a3ce08b3a925f7a3efc190a3ea7ed
+# helm: PEPTIDE1{A.G}$$$$V2.0
 
 asciichem identity -i 'nucleic[DNA](direction=5->3){A-G-C-T}'
-# Identity error: not InChI-able: nucleic-acid   (exit 5)
+# sequence-sha256: 8a92727d75b48ddb09eafc7a7e8e0834f7c175367c80a5cf9ac5a95d7ef43c08
+# helm: DNA1{d(A)P.d(G)P.d(C)P.d(T)P}$$$$V2.0
 ```
 
-In Ruby, `AsciiChem::Inchi.identity_for(node)` raises
-`AsciiChem::Error` with the same `not InChI-able: <kind>` message for a
-`Model::Polymer`, `Model::Peptide`, or `Model::NucleicAcid` node. No
-InChI is forged: a sequence-level identity (a monomer sequence digest,
-or HELM where applicable) is deferred rather than fabricated, and
-fixed-`n` polymer expansion to a discrete molecule is not implemented.
-See
+In Ruby, `AsciiChem::Inchi.identity_for(node)` returns the same
+`Identity` fields (`sequence_sha256`, `helm`) for a `Model::Polymer`,
+`Model::Peptide`, or `Model::NucleicAcid` node.
+
+Pass `--expand` (Ruby `identity_for(node, expand: true)`) to expand the
+node to a discrete molecule within the 256-atom cap and derive
+InChI/InChIKey through the engine. InChI/InChIKey lines follow the
+sequence identity lines; without `--expand` no engine is needed. The
+expansion covers fixed-`n` single-block polymers with structural repeat
+units (formula-compressed groups like `C_6H_5` are rejected), peptides
+(stereochemical residues, modifications, caps), and unmodified DNA/RNA
+sequences. See
 [Polymers and biologics](/guides/polymers-and-biologics/#identity-and-inchi-posture).
 
 ## Reactions: RInChI
