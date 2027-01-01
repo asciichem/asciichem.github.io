@@ -30,7 +30,10 @@ all four runtimes and released as gem 1.2.20.26, npm 1.2.28, PyPI
 
 Migration-free: the canonical text and wire forms keep three-letter
 residue codes; one-letter input is normalized on parse. The site's live
-renderer rides npm 1.2.28.
+renderer rides npm 1.2.28. crates.io 1.2.32 supersedes 1.2.31, whose
+GitHub Release could not receive its integrity assets because immutable
+releases reject post-publish uploads; 1.2.32 opens the release as a
+draft so the crate, SBOM and provenance attach before publishing.
 
 ## 2026-12-30 — Cross-runtime edge parity; OpenSSF Scorecard hardening; SLSA provenance release assets
 
