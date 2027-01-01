@@ -6,6 +6,35 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2027-01-01 — Biologics follow-ups: one-letter peptides, HELM modifications/caps/reversed, sequence identity
+
+The polymers-and-biologics follow-ups (#373–#375) are implemented across
+all four runtimes and released as gem 1.2.20.26, npm 1.2.28, PyPI
+1.2.20.9 and crates.io 1.2.32 (corpus v0.38.0):
+
+- One-letter peptide residue shorthand: `A-G-S` parses to the canonical
+  three-letter residues (the 20 standard codes plus `U`/`O` for Sec/Pyl);
+  `D`/`L` are prefix modifiers only before a three-letter residue or
+  another modifier (`D-Ala` is D-Ala, `D-A-G` is Asp-Ala-Gly).
+- HELM exchange edge: modifications, N/C terminal caps, and reversed
+  directions in both reader and writer (`[dX]`, `[Ac-Ala]`,
+  `[Ala-NH2]`, `[N=...]`/`[C=...]`, `d(C(m6A))P`, `R(U(m))P`); reversed
+  directions write in chemical order. Ingest rejects whitespace in base
+  modifications and cap-only polymers; polymer expansion rejects
+  annotated atoms rather than dropping them.
+- Biologic identity: `sequence-sha256` over the canonical AsciiChem Text
+  form plus `helm` for peptides and nucleic acids (offline, no engine);
+  `identity --expand` expands peptide, nucleic-acid, and fixed-`n`
+  polymer nodes (atom cap 256) to a discrete molecule and derives
+  InChI/InChIKey through the configured engine.
+
+Migration-free: the canonical text and wire forms keep three-letter
+residue codes; one-letter input is normalized on parse. The site's live
+renderer rides npm 1.2.28. crates.io 1.2.32 supersedes 1.2.31, whose
+GitHub Release could not receive its integrity assets because immutable
+releases reject post-publish uploads; 1.2.32 opens the release as a
+draft so the crate, SBOM and provenance attach before publishing.
+
 ## 2026-12-30 — Cross-runtime edge parity; OpenSSF Scorecard hardening; SLSA provenance release assets
 
 Larger differential-fuzz runs (500 mutants each, seeds 1–4) found a
