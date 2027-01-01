@@ -10,7 +10,7 @@ AsciiChem team.
 
 The polymers-and-biologics follow-ups (#373–#375) are implemented across
 all four runtimes and released as gem 1.2.20.26, npm 1.2.28, PyPI
-1.2.20.9 and crates.io 1.2.31 (corpus v0.38.0):
+1.2.20.9 and crates.io 1.2.32 (corpus v0.38.0):
 
 - One-letter peptide residue shorthand: `A-G-S` parses to the canonical
   three-letter residues (the 20 standard codes plus `U`/`O` for Sec/Pyl);
