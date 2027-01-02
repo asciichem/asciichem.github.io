@@ -26,7 +26,7 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       # The build renders ```asciichem examples through the reference
       # implementation, so the build uses the current grammar (the npm
