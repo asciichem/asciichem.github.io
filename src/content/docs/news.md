@@ -6,6 +6,30 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2027-01-02 — Python module entry point; InChI input and expanded MCP server
+
+Released as PyPI **1.2.20.10** and crates.io **1.2.33**:
+
+- **Python CLI as a module** — `python -m asciichem` now runs the CLI
+  (`python -m asciichem convert -i "H_2O" -t text`), with the same exit
+  codes and error output as the `asciichem` console script.
+- **InChI input grammar** — `--from inchi` decodes standard InChI strings
+  through the native chemomer reverse layer into the semantic model, so
+  every output format works; malformed InChI strings exit 1 with
+  `Parse error: invalid InChI: ...`. The MCP server accepts `inchi` too.
+- **Expanded offline MCP server** — the `asciichem mcp` stdio server now
+  covers the single-document CLI grammars (`asciichem`, `smiles`,
+  `reaction-smiles`, `smarts`, `molfile` text, `cif`, `jcamp`/`jdx`,
+  `mhchem`, `helm`, `inchi`) and the full render format table (`mathml`,
+  `text`, `html`, `latex`, `svg`, `structural-svg`, `model-json`, `cml`,
+  `smiles`, `reaction-smiles`, `cif`, `sdf`, `xyz`, `molfile`, `omml`,
+  `jats`, `helm`). New `balance`, `mass` and `oxidation` tools return the
+  CLI's JSON payloads. Multi-record SDF/XYZ input remains CLI-only.
+
+See [Troubleshooting](/guides/troubleshooting/),
+[Automation and CI](/guides/automation/) and the
+[MCP server guide](/guides/mcp/).
+
 ## 2027-01-01 — Biologics follow-ups: one-letter peptides, HELM modifications/caps/reversed, sequence identity
 
 The polymers-and-biologics follow-ups (#373–#375) are implemented across
