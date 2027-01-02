@@ -44,7 +44,7 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       # Checkout the gem into the workspace (NOT as a sibling). GitHub
       # Actions refuses paths that escape the workspace root.
