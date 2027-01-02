@@ -6,6 +6,36 @@ description: AsciiChem project news, release notes, and design deep-dives.
 Project news, release announcements, and design deep-dives from the
 AsciiChem team.
 
+## 2027-01-02 — Benchmark harness v2, cached Rust parser analysis, Ruby 4.1 CI
+
+Released as gem **1.2.20.28**, npm **1.2.30**, PyPI **1.2.20.11** and
+crates.io **1.2.34**:
+
+- **Shared benchmark contract** — `asciichem-tests` now carries
+  `benchmarks/workload.json` (ten inputs with their canonical
+  `expectedText`) plus the `asciichem-benchmark/v1` result schema, and
+  every runtime vendors the same file byte-for-byte with a CI `cmp`
+  check against the pinned contract commit.
+- **Benchmark harness v2** — each runtime's benchmark warms up and
+  enforces the canonical text correctness gate, takes five timed
+  samples per input within a 2 s total budget, reports per-input
+  medians and standard deviations, and uploads a machine-readable JSON
+  artifact. The Rust harness now checks every `Result` against the
+  expected text instead of discarding it.
+- **Cached parser analysis in Rust** — `parse` computes `ParserAnalysis`
+  once per process instead of per call, checks length and nesting depth
+  in a single pass, and routes `parse()` and MathML rendering through a
+  persistent deep-stack worker rather than spawning a fresh 64 MiB
+  thread per call.
+- **Ruby 4.1 as the default CI interpreter** — hard-coded Ruby 3.4
+  jobs across the Ruby repositories moved to Ruby 4.1, keeping 3.3,
+  3.4, 4.0 and 4.1 in the test matrices; grammar and model CI fixes
+  cover bundler 4 (`bundle config set --local path`) and refresh the
+  model lockfile to parsanol 1.8.46.
+
+The [Performance guide](/guides/performance/) reports the new
+clean-runner measurements from the v2 harness.
+
 ## 2027-01-02 — Python module entry point; InChI input and expanded MCP server
 
 Released as PyPI **1.2.20.10** and crates.io **1.2.33**:
